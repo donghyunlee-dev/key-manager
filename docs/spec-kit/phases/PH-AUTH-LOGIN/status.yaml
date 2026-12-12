@@ -1,0 +1,20 @@
+phase_id: PH-AUTH-LOGIN
+title: 관리자 로그인과 세션
+status: planned
+owner: null
+started_at: null
+completed_at: null
+updated_at: 2026-12-12
+depends_on: []
+blocked_by: []
+related_screens:
+  - AUTH-01
+verification:
+  status: not_started
+  criterion: 로그인 성공·실패·비활성 사용자 차단
+  last_run_at: null
+  result: null
+handoff:
+  last_agent: null
+  last_result: null
+  next_action: 문서 검토 후 ready 전환
