@@ -48,8 +48,8 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 현재 사이트 READ/WRITE를 받은 활성 플랫폼을 조회한다. |
-| GET /platforms/{id} | `{id,name,url,description,ownerUserId,ownerName,ownerStatus,version}`과 ETag. 담당자·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
+| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 현재 사이트 READ/WRITE를 받은 활성 플랫폼을 조회한다. `items`는 아래 Platform 조회 형식을 사용한다. |
+| GET /platforms/{id} | `Platform 조회 형식과 ETag. 상세에는 `ownerName,ownerStatus`를 더하고 담당자·ADMIN에게만 `activeCredentialCount`를 포함한다. |
 | POST /platforms | `{name,url,description?,confirmDuplicate?,initialUserIds?}` → 생성된 Platform. 등록자는 팀원 ID를 전달할 수 있다. 등록 요청의 호출자를 `ownerUserId`와 등록자로 저장한다. 플랫폼, 담당자 WRITE, 초기 팀원 READ를 같은 DB 트랜잭션에서 확정한다. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
 | PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform. 현재 담당자 또는 ADMIN만 가능 |
 | POST /platforms/{id}/delete | `{reauthPassword,expectedActiveCredentialCount}`와 If-Match → 플랫폼과 활성 Credential을 소프트 삭제하고 204. 현재 담당자 또는 ADMIN만 가능하다. 알려준 계정 수와 달라졌으면 409다. |
@@ -61,13 +61,27 @@
 | PUT /platforms/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 기존 사이트 사용자의 변경된 계정 권한. 담당자·ADMIN 전용 |
 | POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. 담당자·ADMIN 전용 |
 | GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 접근할 수 있는 사이트의 활성 Credential과 등록자 필드를 조회한다. USER는 현재 사이트 READ/WRITE가 필요하다. 삭제된 플랫폼은 404다. |
-| POST /platforms/{id}/credentials | `{username,password,reauthPassword}` → 생성된 Credential. 사이트 WRITE 또는 ADMIN이 등록한다. 등록자를 기록하며 사이트 권한은 유지한다. |
+| POST /platforms/{id}/credentials | `{username,password,reauthPassword}` → 생성된 Credential. 사이트 WRITE 또는 ADMIN이 등록한다. 등록자를 기록하며 사이트 권한은 유지한다. 같은 플랫폼에 이미 활성 상태인 같은 외부 로그인 ID가 있으면 409다. |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | 사이트 WRITE 또는 ADMIN. Credential 요약과 ETag |
-| PATCH /credentials/{id} | `{username,password,reauthPassword}`와 If-Match → 수정된 Credential. `password`는 새로 입력한 외부 계정 비밀번호이며 변경 없는 외부 ID도 함께 제출한다. |
+| PATCH /credentials/{id} | `{username,password,reauthPassword}`와 If-Match → 수정된 Credential. `password`는 새로 입력한 외부 계정 비밀번호이며 변경 없는 외부 ID도 함께 제출한다. 다른 활성 계정과 ID가 겹치면 409다. |
 | POST /credentials/{id}/delete | `{reauthPassword}`와 If-Match → 204 |
 | POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
 | POST /credentials/{id}/launch | 본문 없음 → `{url}` |
+
+### Platform 목록과 상세 응답
+
+공통 필드는 `id,name,url,description,ownerUserId,version,myPermission,isOwner,capabilities`다. `myPermission`은 호출자의 현재 사이트 권한인 `READ`, `WRITE` 또는 `null`이며 ADMIN도 실제 공유 행이 있는 경우 해당 값을 받는다. `isOwner`는 호출자와 현재 담당자의 UUID가 같은지 나타낸다. `capabilities`는 다음 Boolean 필드를 항상 포함한다.
+
+| 필드 | true 조건 |
+|---|---|
+| `managePlatform` | 현재 담당자 또는 ADMIN. 플랫폼 정보 저장과 전체 삭제 |
+| `manageCredentials` | 사이트 WRITE 또는 ADMIN. 계정 추가·수정·삭제 |
+| `manageSharing` | 현재 담당자 또는 ADMIN. 사이트 사용자 조회·추가·권한 변경·회수 |
+| `transferOwnership` | ADMIN. 담당 이관 |
+| `useCredentials` | 사이트 READ/WRITE를 가진 USER. 사이트 열기·복사 |
+
+UI는 이 응답으로 작업 동작을 표시한다. API는 변경·복사 요청마다 현재 역할·사용자 상태·사이트 권한을 다시 검증한다. 권한 변경이나 담당 이관이 완료되면 영향을 받은 목록과 상세를 다시 조회한다. 계정 수정·삭제의 `If-Match`는 편집용 또는 상세 GET 응답의 ETag를 그대로 사용한다.
 
 복사와 접속은 해당 사이트에 대한 USER 접근 권한을 요구한다. ADMIN 세션이 이 사용자 전용 경로를 호출하면 403이다. USER가 현재 담당자가 아닌 사이트에서 부여·변경·회수 또는 플랫폼 변경을 시도하면 보호 리소스와 동일한 404를 반환한다. 계정 목록에는 `createdByUserId,createdByName`을 포함하고 외부 비밀번호는 제외한다.
 
@@ -76,6 +90,8 @@
 담당 변경 화면은 사이트 사용자 목록에서 현재 담당자를 제외한 활성 READ/WRITE 사용자를 후보로 사용한다. 저장 시 선택한 사용자의 공유가 없거나 회수되었거나 계정이 미사용 상태면 409를 반환하고 기존 상태를 유지한다. 새 담당자의 기존 READ 행만 WRITE로 갱신한다. 기존 WRITE 행은 그대로 유지한다. 동일 트랜잭션에서 플랫폼 담당 ID와 플랫폼 버전을 갱신한다. 이전 담당자의 공유 WRITE 행은 변경하지 않는다. USER의 직접 이관 호출은 403이다. 담당 변경과 실제 READ→WRITE 변경은 같은 요청 ID로 감사한다.
 
 Credential 요약은 `id,platformId,username,version`을 포함한다. `username`은 외부 로그인 ID이고 수정할 수 있다. 계정의 PK와 권한 연결에는 별도의 UUID를 사용한다. 비밀번호는 명시적 복사 성공 응답의 `value`에만 포함되고 Secret ID·버전은 내부 값이다. `reauthPassword`는 현재 Key Manager 로그인 비밀번호다.
+
+외부 로그인 ID 중복은 같은 플랫폼의 활성 계정끼리 비교한다. 입력의 대소문자와 실제 문자를 보존하고 저장할 값이 정확히 같을 때 중복이다. 빈 값과 공백만 있는 입력은 거절한다. 수정 중인 동일 UUID는 중복 판정에서 제외한다. 이미 소프트 삭제된 계정의 ID는 새 계정에 사용할 수 있다. 중복 오류는 `409 CREDENTIAL_USERNAME_CONFLICT`와 `username` 필드 오류를 반환한다.
 
 플랫폼 폼의 비고는 API의 `description`에 여러 줄 텍스트로 전달한다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 플랫폼의 승인된 HTTPS URL을 사용한다. 감사에는 앱의 목적지 이동 승인 결과를 기록한다. 새 탭은 이 URL로 이동하고 계정 정보는 사용자가 직접 붙여넣는다.
 

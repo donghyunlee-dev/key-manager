@@ -2,7 +2,7 @@
 
 | Phase ID | 업무 | 상태 | 선행 | 핵심 산출물 |
 |---|---|---|---|---|
-| PH-AUTH-LOGIN | 관리자 로그인과 세션 | planned | 없음 | 세션·인증 API·초기 관리자 부트스트랩과 잠금 복구 |
+| PH-AUTH-LOGIN | 관리자 로그인과 세션 | ready | 없음 | 로컬 실행 기반·세션·인증 API·초기 관리자 부트스트랩과 잠금 복구 |
 | PH-AUTH-PASSWORD | 최초·초기화 비밀번호 변경 | planned | PH-AUTH-LOGIN | 강제 변경 팝업과 세션 전환·일반 변경·감사 |
 | PH-AUDIT-PASSWORD | 비밀번호 변경 감사 | planned | PH-AUTH-PASSWORD, PH-USER-MANAGEMENT | 변경·초기화 감사 통합 |
 | PH-USER-MANAGEMENT | 사용자 관리와 초기 데이터 | planned | PH-AUTH-LOGIN | 사용자 등록·정보 변경·비밀번호 초기화·이력 |

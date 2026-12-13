@@ -5,16 +5,17 @@ phase_id: PH-AUTH-LOGIN
 ## 구현 순서
 
 - [ ] 관련 제품 문서와 결정 ID 확인
+- [ ] Java 25 백엔드와 Gradle Wrapper, 로컬 PostgreSQL·Flyway 및 테스트 실행 명령 준비
 - [ ] 실패 테스트 작성 및 실패 확인
 - [ ] domain/application 경계 구현
 - [ ] adapter와 API 연결
-- [ ] Frontend 상태·오류 연결
+- [ ] AUTH-01에서 사용할 세션·오류 응답을 API 테스트에서 확인
 - [ ] 보안·통합 테스트 실행
 - [ ] result.md 기록과 상태 갱신
 
 ## 변경 경계
 
-이 Phase의 책임은 로그인 API, 세션 정책, 실패 제한, 보안 테스트이다. 다른 Phase의 기능을 선행 구현하지 않는다. 공통 변경이 필요하면 영향과 추적 ID를 기록한다.
+이 Phase의 책임은 백엔드 실행 기반, 로그인 API, 세션 정책, 실패 제한, 보안 테스트이다. 다른 Phase의 기능을 선행 구현하지 않는다. 공통 변경이 필요하면 영향과 추적 ID를 기록한다.
 
 ## 설계 규칙
 

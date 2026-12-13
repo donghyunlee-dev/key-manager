@@ -19,10 +19,10 @@
 - [x] 단일 GCP 프로젝트 운영 정책
 - [x] Compute Engine VM 최종 선택
 - [x] GCP 운영 관리자·승인 검토자 권한 정책
-- [ ] VM 사양·리전·도메인 입력값 확정
-- [ ] API·DB·권한표·Secret 수명주기 검토와 승인
-- [ ] 확정된 비밀번호 기준과 초기 관리자 경로 검증
-- [ ] 첫 Phase ready 전환
+- [x] PH-AUTH-LOGIN의 인증 API·사용자 DB·부트스트랩 검증 계약 점검
+- [x] 첫 Phase를 ready로 전환
+- [ ] PH-AUTH-LOGIN 구현 및 로컬 검증
+- [ ] 운영 배포 전 VM 사양·리전·도메인 입력값 확정 및 운영 Secret 권한·복구 검증
 
 ## 최종 운영 기준
 
@@ -32,6 +32,20 @@ Compute Engine VM 1대에 Docker Compose로 Nginx, React 정적 파일, Spring B
 
 Cloud Run은 scale-to-zero 장점이 있지만 Cloud SQL이 별도 상시 비용과 설정을 요구한다. 현재는 소규모 사내 서비스이며 트래픽이 작으므로 VM 1대에 애플리케이션과 PostgreSQL을 함께 구성해 초기 리소스 수와 고정비를 줄인다. 단일 VM 장애 위험은 Persistent Disk 백업과 DB 논리 백업으로 보완한다.
 
-## 착수 조건
+## 첫 개발 작업
 
-VM 사양·리전·도메인을 확정한다. API·DB·권한표·Secret 수명주기와 PH-AUTH-LOGIN 검증 기준을 승인한 뒤 첫 Phase를 ready로 전환한다. 운영 승인에서는 배포 재현성과 초기 관리자 접근 복구, DB 복구 시 필요한 Secret 참조와 서비스 복귀를 검증한다. 승인 대기 항목은 [미확정 정책 목록](open-decisions.md)에서 관리한다.
+[PH-AUTH-LOGIN](../spec-kit/phases/PH-AUTH-LOGIN/spec.md)에서 저장소의 초기 실행 기반과 관리자 로그인·세션 API를 구현하고 로컬에서 검증한다. 현재 저장소에는 설계 문서가 있고 아래 명령을 지원하는 파일은 이 Phase에서 추가한다.
+
+| 대상 | 구현 시 제공할 기준 |
+|---|---|
+| 백엔드 | `backend/`의 Java 25 Spring Boot 프로젝트와 Gradle Wrapper. `backend/`에서 `./gradlew test` 또는 Windows의 `.\gradlew.bat test`로 검증한다. |
+| 로컬 PostgreSQL | 루트 `compose.local.yaml`의 `db` 서비스. `docker compose -f compose.local.yaml up -d db`로 시작한다. Flyway를 실행하고 로컬·자동 검증은 운영 DB와 분리한다. |
+| 로컬 앱 | `backend/`에서 `./gradlew bootRun --args="--spring.profiles.active=local"` 또는 Windows의 `.\gradlew.bat bootRun --args="--spring.profiles.active=local"`로 실행한다. DB 접속과 초기 관리자 입력값은 시작 시 주입한다. |
+| 프런트엔드 | PH-FRONTEND-SHELL에서 `frontend/`, npm 잠금 파일, `npm ci`와 `npm run build` 경로를 제공한다. |
+| 로컬 Secret | 운영 접두사·비밀번호·GCP 키 없이 임시 값을 실행 시 생성한다. Credential 저장을 구현하는 Phase의 자동 검증에는 Secret 포트 대역을 사용한다. |
+
+Java 25를 지원하는 안정 버전을 선택하고 Gradle Wrapper·의존성 설정·npm 잠금 파일에 기록한다. 초기 관리자의 제한 세션, 관리자 부트스트랩 재실행, 로그아웃과 5회 실패 잠금 검증을 먼저 완료한다. 제품의 플랫폼·계정·권한 화면은 이후 Phase로 진행한다.
+
+## 운영 승인
+
+GCP 프로젝트·결제, VM 사양·리전·도메인과 운영 Secret 권한은 운영 구성과 배포 승인 단계에서 확정한다. 첫 로컬 개발은 로컬 PostgreSQL과 테스트 입력으로 진행한다. 운영 배포 전에 승인 커밋 재현성, 초기 관리자 접근 복구, DB 복구 후 Secret 참조 가용성을 검증한다. [미확정 정책 목록](open-decisions.md)

@@ -39,7 +39,7 @@ permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용
 
 `id, platform_id, username, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
-username은 편집 가능한 외부 로그인 ID다. PK와 권한 연결에는 UUID를 사용한다. username에 유일성 제약을 부여하지 않는다. secret_id는 unique이고 secret_version은 양수다. 외부 비밀번호는 Secret Manager의 정확한 버전을 참조한다.
+username은 편집 가능한 외부 로그인 ID다. PK와 권한 연결에는 UUID를 사용한다. 같은 플랫폼의 활성 계정에는 같은 username을 하나만 허용한다. FK와 변경 이력은 기존 UUID를 사용한다. PostgreSQL에서 `(platform_id, username) WHERE deleted_at IS NULL` 부분 유일 인덱스로 동시 추가·수정도 차단한다. 비교는 대소문자를 포함해 저장될 외부 ID 값의 정확한 일치 기준을 사용한다. secret_id는 unique이고 secret_version은 양수다. 외부 비밀번호는 Secret Manager의 정확한 버전을 참조한다.
 
 ## audit_log
 

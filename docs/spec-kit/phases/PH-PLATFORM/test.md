@@ -12,6 +12,8 @@ phase_id: PH-PLATFORM
 
 - **PLT-INITIAL-USERS** · 공통 등록 폼에서 자신을 제외한 활성 USER만 선택하고 선택한 사용자를 다시 추가할 수 없다. 저장 후 플랫폼과 모든 초기 READ 행이 함께 조회된다. 하나라도 미사용으로 전환됐거나 저장이 실패하면 플랫폼·권한을 함께 롤백한다. 사용자 생성자는 자동 WRITE를 받고 선택한 팀원은 READ를 받는다.
 
+- **PLT-CAPABILITIES** · 담당자·공유 WRITE·READ·ADMIN의 플랫폼 목록과 상세에서 `myPermission`, `isOwner`, `capabilities`를 대조한다. ADMIN은 관리할 수 있고 복사·접속 동작은 숨긴다. 이관 후 이전 담당자는 계정 편집만 가능하다. 권한 변경 전에 받은 응답으로 직접 요청해도 서버는 현재 권한을 검사한다.
+
 ## 보안 시나리오
 
 - 비밀번호·Secret·토큰의 로그 반사 차단

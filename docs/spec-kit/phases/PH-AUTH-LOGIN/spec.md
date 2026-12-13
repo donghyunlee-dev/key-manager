@@ -1,19 +1,21 @@
 # 관리자 로그인과 세션
 
 phase_id: PH-AUTH-LOGIN
-status: draft
+status: ready
 
 ## 목표
 
-관리자 로그인과 세션을 독립적으로 구현하고 검증한다.
+저장소의 로컬 실행 기반을 만들고 관리자 로그인과 세션을 독립적으로 구현·검증한다.
 
 ## 범위
 
 - 관련 화면: AUTH-01
 - 선행 Phase: 없음
-- 산출물: 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
+- 산출물: Gradle Wrapper·로컬 PostgreSQL·Flyway 기반, 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
+
+구현 시작 기준과 실행 명령은 [개발 착수와 로컬 실행 기준](../../../product/development-readiness.md)을 따른다. AUTH-01 사용자 화면은 PH-FRONTEND-SHELL에서 연결하며, 이 Phase는 서버 요청과 응답을 검증한다.
 
 ## 입력 계약
 

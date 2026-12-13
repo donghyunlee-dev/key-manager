@@ -1,15 +1,15 @@
 phase_id: PH-AUTH-LOGIN
 title: 관리자 로그인과 세션
-status: planned
-review_status: pending
+status: ready
+review_status: reviewed
 owner: null
 started_at: null
 completed_at: null
-updated_at: 2026-12-13
+updated_at: 2026-12-14
 depends_on: []
 related_screens:
   - AUTH-01
-deliverable: 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
+deliverable: 로컬 백엔드 실행 기반, 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
 verification:
   status: not_started
   last_run_at: null
@@ -17,4 +17,4 @@ verification:
 handoff:
   last_agent: null
   last_result: null
-  next_action: 문서 검토 후 ready 전환
+  next_action: 구현 담당자를 기록하고 로컬 PostgreSQL 및 Java 25 백엔드 초기화부터 시작
