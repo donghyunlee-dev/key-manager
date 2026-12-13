@@ -25,15 +25,15 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 ## platform
 
-`id, name, url, description, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
+`id, name, url, description, owner_user_id, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
-활성 Platform만 일반 목록에 노출한다. 이름·URL만 필수이며 설명은 비워둘 수 있다. 정규화 URL을 검색할 수 있는 비고유 인덱스를 둔다. 동일 키의 확인·생성은 직렬화한다. 플랫폼 전체 삭제는 하위 활성 Credential의 deleted_at·deleted_by·version과 함께 갱신한다. 삭제 직전 계정 수 확인, 상태 변경, 감사 기록은 같은 DB 트랜잭션을 사용한다.
+`owner_user_id`는 현재 담당자의 사용자 UUID를 참조하고, `created_by`는 최초 등록자를 보존한다. 등록 호출자를 두 필드에 기록한다. 활성 Platform만 일반 목록에 노출한다. 이름·URL만 필수이며 설명은 비워둘 수 있다. 정규화 URL을 검색할 수 있는 비고유 인덱스를 둔다. 동일 키의 확인·생성은 직렬화한다. 플랫폼 전체 삭제는 하위 활성 Credential의 deleted_at·deleted_by·version과 함께 갱신한다. 삭제 직전 계정 수 확인, 상태 변경, 감사 기록은 같은 DB 트랜잭션을 사용한다.
 
 ## platform_permission
 
 `platform_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 활성 USER만 유효하다. 등록자 또는 ADMIN의 신규 공유는 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. USER가 등록한 플랫폼은 생성자 WRITE, 등록 폼에서 지정한 팀원은 READ를 플랫폼 생성과 함께 확정한다.
+permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 사용자 업무 권한은 활성 USER에 적용한다. 플랫폼 등록자의 WRITE는 ADMIN이 등록한 경우에도 저장한다. 현재 담당자 또는 ADMIN의 신규 공유는 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. 플랫폼, `owner_user_id`, 담당자 WRITE, 초기 공유 팀원 READ를 같은 트랜잭션에서 확정한다.
 
 ## credential
 
@@ -57,7 +57,7 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 
 | 대상 | 기록할 데이터 |
 |---|---|
-| 플랫폼 | 사이트명, 승인된 URL 표시값, 비고, 삭제 상태 |
+| 플랫폼 | 사이트명, 승인된 URL 표시값, 비고, 담당자 사용자 UUID, 삭제 상태 |
 | 계정 | 사이트 ID, 마스킹한 외부 로그인 ID, 삭제 상태, 변경 항목명 |
 | 사이트 권한 | 사이트 ID, 대상 사용자 ID, READ/WRITE 부여·변경·회수 |
 | 사용자 | 이름, 팀, 서비스 로그인 ID, 역할, 사용·잠금·비밀번호 상태 |
@@ -76,3 +76,5 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 활성 플랫폼 수와 활성 Credential 수는 삭제 상태를 기준으로 현재 원본에서 계산한다. 활성 일반 사용자 수는 ACTIVE 상태의 USER를 집계한다. 일별 추이는 선택 시간 범위의 관리자 감사 이벤트를 KST 날짜별로 집계한다. 복사 요청 수는 그중 복사 승인 이벤트만 집계한다. 삭제되거나 이름이 바뀐 대상의 과거 이벤트도 기간 집계에 포함한다. 일별 건수는 플랫폼·계정·공유 권한·로그인·사용자 유형으로 구분한다. 집계에는 Secret 조회가 필요하지 않다. 시각·이벤트 종류를 기준으로 조회 계획을 확인한다.
 
 관리자 등록 사용자의 초기 평문은 저장 시점에만 계산하고 기존 해시 저장 필드에 단방향 해시를 기록한다. 관리자가 사용자 기준 또는 사이트 기준으로 권한을 조회할 때 같은 `platform_permission` 행을 사용한다. 역방향 조회·후보 API는 사용자 ID와 사이트 ID를 조인하며 별도 권한 테이블을 만들지 않는다.
+
+담당 이관 시 플랫폼 행을 잠그고 대상 사용자의 활성 상태를 확인한다. `owner_user_id` 변경, 새 담당자 WRITE 확보, 플랫폼 버전 변경, 감사 기록을 같은 트랜잭션에 커밋한다. 이전 담당자의 WRITE는 권한 행에 유지한다. 현재 담당자의 권한을 직접 READ로 변경하거나 회수하는 요청은 이관 전까지 거절한다.

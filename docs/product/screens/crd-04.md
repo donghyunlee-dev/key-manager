@@ -4,7 +4,7 @@ screen_id: CRD-04
 status: draft  
 related_phase: PH-PERMISSION
 
-플랫폼 상세에서 PLT-04의 계정 관리 테이블 바로 아래에 **사이트 사용자** 테이블을 표시한다. 해당 플랫폼 등록자와 ADMIN이 같은 구성으로 사용한다. 공유받은 사용자는 사이트 데이터에 접근하며, 공유받은 WRITE는 플랫폼과 계정을 관리할 수 있다. 행에는 이름, 로그인 ID, 현재 사이트 권한 READ/WRITE를 표시한다.
+플랫폼 상세에서 PLT-04의 계정 관리 테이블 바로 아래에 **사이트 사용자** 테이블을 표시한다. 현재 플랫폼 담당자와 ADMIN이 같은 구성으로 사용한다. 공유받은 사용자는 사이트 데이터에 접근하며, 공유받은 WRITE는 계정을 등록·수정·삭제할 수 있다. 행에는 이름, 로그인 ID, 현재 계정 권한 READ/WRITE와 담당 표시를 보여준다. 담당은 플랫폼 상세의 담당 항목에서 확인할 수 있다.
 
 ## 사용자 추가
 
@@ -16,6 +16,6 @@ related_phase: PH-PERMISSION
 
 ## 권한 변경
 
-권한을 바꿀 사용자 행을 선택하고 **권한 변경**을 누른다. 해당 행의 현재 권한을 기준으로 READ 또는 WRITE를 고르고 저장한다. 취소하면 읽기 상태로 돌아간다. 저장과 제거에는 현재 Key Manager 로그인 비밀번호를 확인한다. 완료 후 재조회해 확정된 권한을 표시한다. READ는 사이트와 하위 계정을 사용하고, WRITE는 사이트와 하위 계정을 관리한다. 활성 등록자의 WRITE는 유지한다.
+권한을 바꿀 사용자 행을 선택하고 **권한 변경**을 누른다. 해당 행의 현재 권한을 기준으로 READ 또는 WRITE를 고르고 저장한다. 취소하면 읽기 상태로 돌아간다. 저장과 제거에는 현재 Key Manager 로그인 비밀번호를 확인한다. 완료 후 재조회해 확정된 권한을 표시한다. READ는 사이트와 하위 계정을 사용하고, WRITE는 하위 계정을 등록·수정·삭제한다. 현재 담당자의 WRITE는 유지하고, 담당 변경은 ADMIN만 플랫폼 상세에서 실행한다.
 
 [플랫폼 상세](plt-04.md) · [API 계약](../api.md) · GET/POST /platforms/{id}/permissions, GET /platforms/{id}/permission-candidates, PUT /platforms/{id}/permissions/{userId}, POST /platforms/{id}/permissions/{userId}/revoke

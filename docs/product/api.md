@@ -33,12 +33,12 @@
 | GET /admin/users/{id} | 사용자 요약. |
 | PATCH /admin/users/{id} | `{name?,team?,loginId?,reauthPassword}` → 사용자 요약 |
 | POST /admin/users/{id}/reset-password | `{reauthPassword}` → 204. 운영 접미사 조회 또는 감사 저장에 실패하면 기존 상태를 유지한다. 현재 ID 기준 초기 비밀번호 해시를 다시 생성하고 `RESET_REQUIRED`로 전환한다. 실패 횟수·잠금을 초기화하고 이전 세션을 폐기한다. |
-| GET /admin/users/{id}/platforms | `q,cursor,limit` → 연결 중인 활성 플랫폼의 `{platformId,name,domain,permission}` 목록. |
+| GET /admin/users/{id}/platforms | `q,cursor,limit` → 연결 중인 활성 플랫폼의 `{platformId,name,domain,permission,isOwner}` 목록. |
 | GET /admin/users/{id}/platform-candidates | `q,cursor,limit` → 해당 활성 USER에게 연결되지 않은 활성 플랫폼의 `{platformId,name,domain}` 목록. 사이트명·도메인으로 검색한다. |
 | PUT /admin/users/{id}/role | `{role,reauthPassword}` → 사용자 요약 |
 | POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약. `DISABLED`는 관리자 화면의 ‘미사용’에 해당한다. 기존 세션을 폐기한다. |
 
-사용자 요약은 `id,name,team,loginId,role,status,locked,passwordState,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 로그인 ID 변경은 기존 사용자 UUID와 사이트 권한을 유지한다. 초기 비밀번호 상태의 ID가 바뀌면 새 ID 기준 해시를 다시 생성하고 이전 세션을 폐기한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지되고 새 담당자 권한은 별도 권한 API로 부여한다.
+사용자 요약은 `id,name,team,loginId,role,status,locked,passwordState,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 로그인 ID 변경은 기존 사용자 UUID와 사이트 권한을 유지한다. 초기 비밀번호 상태의 ID가 바뀌면 새 ID 기준 해시를 다시 생성하고 이전 세션을 폐기한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지된다. ADMIN은 담당 변경 API로 이관한다.
 
 사용자 상세의 플랫폼 추가는 `POST /platforms/{id}/permissions`에 현재 사용자 ID를 전달한다. 변경·회수도 플랫폼 기준의 기존 권한 API를 재사용한다. 조회 방향은 달라도 같은 권한 레코드·중복 처리·감사 기록을 사용한다. 플랫폼 후보는 이미 연결된 플랫폼을 제외한 뒤 검색과 페이지를 적용한다.
 
@@ -48,18 +48,19 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 본인이 등록했거나 현재 사이트 READ/WRITE를 받은 활성 플랫폼을 조회한다. |
-| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag. 등록자·사이트 WRITE·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
-| POST /platforms | `{name,url,description?,confirmDuplicate?,initialUserIds?}` → 생성된 Platform. 등록자는 팀원 ID를 전달할 수 있다. 플랫폼과 초기 팀원 READ 권한을 같은 DB 트랜잭션에서 확정한다. USER 등록자의 WRITE도 같은 트랜잭션에서 자동 부여한다. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
-| PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform |
-| POST /platforms/{id}/delete | `{reauthPassword,expectedActiveCredentialCount}`와 If-Match → 플랫폼과 활성 Credential을 소프트 삭제하고 204. 알려준 계정 수와 달라졌으면 409다. |
+| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 현재 사이트 READ/WRITE를 받은 활성 플랫폼을 조회한다. |
+| GET /platforms/{id} | `{id,name,url,description,ownerUserId,ownerName,ownerStatus,version}`과 ETag. 담당자·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
+| POST /platforms | `{name,url,description?,confirmDuplicate?,initialUserIds?}` → 생성된 Platform. 등록자는 팀원 ID를 전달할 수 있다. 등록 요청의 호출자를 `ownerUserId`와 등록자로 저장한다. 플랫폼, 담당자 WRITE, 초기 팀원 READ를 같은 DB 트랜잭션에서 확정한다. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
+| PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform. 현재 담당자 또는 ADMIN만 가능 |
+| POST /platforms/{id}/delete | `{reauthPassword,expectedActiveCredentialCount}`와 If-Match → 플랫폼과 활성 Credential을 소프트 삭제하고 204. 현재 담당자 또는 ADMIN만 가능하다. 알려준 계정 수와 달라졌으면 409다. |
+| PUT /platforms/{id}/owner | `{ownerUserId,reauthPassword}`와 If-Match → 갱신한 Platform. ADMIN 전용. 새 담당자의 WRITE도 같은 트랜잭션에서 확정한다. |
 | GET /platforms/permission-candidates | `q,cursor,limit` → 플랫폼 등록 폼의 활성 USER 후보 `{id,name,loginId}`. 호출자를 제외한다. |
-| GET /platforms/{id}/permissions | `cursor,limit` → 현재 사이트의 활성 사용자 목록 `items:[{userId,name,loginId,permission}]`. 등록자·ADMIN 전용 |
-| GET /platforms/{id}/permission-candidates | `q,cursor,limit` → 현재 사이트에 권한이 없는 활성 USER의 `id,name,loginId`. 등록자·ADMIN 전용 |
-| POST /platforms/{id}/permissions | `{userId}` → 새 등록은 201, 기존 사용자는 200. 두 응답 모두 `{userId,name,loginId,permission}`. 등록자·ADMIN 전용. 이미 등록된 사용자는 현재 권한을 반환한다. |
-| PUT /platforms/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 기존 사이트 사용자의 변경된 권한. 등록자·ADMIN 전용 |
-| POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. 등록자·ADMIN 전용 |
-| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 접근할 수 있는 사이트의 활성 Credential과 등록자 필드를 조회한다. USER는 등록자 또는 현재 사이트 READ/WRITE가 필요하다. 삭제된 플랫폼은 404다. |
+| GET /platforms/{id}/permissions | `cursor,limit` → 현재 사이트의 활성 사용자 목록 `items:[{userId,name,loginId,permission,isOwner}]`. 담당자·ADMIN 전용 |
+| GET /platforms/{id}/permission-candidates | `q,cursor,limit` → 현재 사이트에 권한이 없는 활성 USER의 `id,name,loginId`. 담당자·ADMIN 전용 |
+| POST /platforms/{id}/permissions | `{userId}` → 새 등록은 201, 기존 사용자는 200. 두 응답 모두 `{userId,name,loginId,permission}`. 담당자·ADMIN 전용. 이미 등록된 사용자는 현재 권한을 반환한다. |
+| PUT /platforms/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 기존 사이트 사용자의 변경된 계정 권한. 담당자·ADMIN 전용 |
+| POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. 담당자·ADMIN 전용 |
+| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 접근할 수 있는 사이트의 활성 Credential과 등록자 필드를 조회한다. USER는 현재 사이트 READ/WRITE가 필요하다. 삭제된 플랫폼은 404다. |
 | POST /platforms/{id}/credentials | `{username,password,reauthPassword}` → 생성된 Credential. 사이트 WRITE 또는 ADMIN이 등록한다. 등록자를 기록하며 사이트 권한은 유지한다. |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | 사이트 WRITE 또는 ADMIN. Credential 요약과 ETag |
@@ -68,9 +69,11 @@
 | POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
 | POST /credentials/{id}/launch | 본문 없음 → `{url}` |
 
-복사와 접속은 해당 사이트에 대한 USER 접근 권한을 요구한다. ADMIN 세션이 이 사용자 전용 경로를 호출하면 403이다. USER가 등록자가 아닌 사이트에서 부여·변경·회수를 시도하면 보호 리소스와 동일한 404를 반환한다. 계정 목록에는 `createdByUserId,createdByName`을 포함하고 외부 비밀번호는 제외한다.
+복사와 접속은 해당 사이트에 대한 USER 접근 권한을 요구한다. ADMIN 세션이 이 사용자 전용 경로를 호출하면 403이다. USER가 현재 담당자가 아닌 사이트에서 부여·변경·회수 또는 플랫폼 변경을 시도하면 보호 리소스와 동일한 404를 반환한다. 계정 목록에는 `createdByUserId,createdByName`을 포함하고 외부 비밀번호는 제외한다.
 
-기존 사이트 후보는 권한 보유자를 제외한 뒤 검색과 페이지 처리를 한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. 초기 대상은 저장 시 모두 활성 USER인지 검증한다. 호출자와 중복 ID는 팀원 목록에서 제외한다. 활성 등록자의 WRITE 회수·강등은 409다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
+기존 사이트 후보는 권한 보유자를 제외한 뒤 검색과 페이지 처리를 한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. 초기 대상은 저장 시 모두 활성 USER인지 검증한다. 호출자와 중복 ID는 팀원 목록에서 제외한다. 현재 담당자의 WRITE 회수·강등은 409다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
+
+담당 변경 대상은 활성 사용자다. 새 담당자에게 WRITE를 생성하거나 기존 READ를 WRITE로 올린다. 이전 담당자의 WRITE는 유지한다. USER의 담당 변경 직접 호출은 403이다. 담당 변경과 이에 수반된 WRITE 변경은 같은 요청 ID로 감사 기록을 남긴다.
 
 Credential 요약은 `id,platformId,username,version`을 포함한다. `username`은 외부 로그인 ID이고 수정할 수 있다. 계정의 PK와 권한 연결에는 별도의 UUID를 사용한다. 비밀번호는 명시적 복사 성공 응답의 `value`에만 포함되고 Secret ID·버전은 내부 값이다. `reauthPassword`는 현재 Key Manager 로그인 비밀번호다.
 

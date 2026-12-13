@@ -7,13 +7,13 @@
 | 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
-| 등록자·ADMIN의 사이트 공유와 READ 기본 부여 | DEC-ACL-001, domain-model, api | PLT-04, CRD-04 | PH-PERMISSION | PERM-ADD-READ, PERM-SHARE-OWNER, PERM-OFFBOARD |
+| 담당자·ADMIN의 사이트 공유와 READ 기본 부여 | DEC-ACL-001, domain-model, api | PLT-04, CRD-04 | PH-PERMISSION | PERM-ADD-READ, PERM-SHARE-OWNER, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
 | 사이트 검색 후 하단 계정 목록과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
 | 관리자 감사 활동과 계정 이력 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY, INT-AUDIT-HISTORY |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
 | 사이트 권한을 하위 계정에 적용 | DEC-ACL-001, domain-model | PLT-03, PLT-04, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-SITE-SCOPE |
-| 플랫폼 등록 및 초기 사용자의 READ 부여 | DEC-ACL-003, api, database | PLT-02, PLT-04 | PH-PLATFORM, PH-PERMISSION | PLT-INITIAL-USERS, INT-SITE-MEMBERS |
+| 플랫폼 등록의 담당자 WRITE 및 초기 사용자 READ 부여 | DEC-ACL-003, api, database | PLT-02, PLT-04 | PH-PLATFORM, PH-PERMISSION | PLT-INITIAL-USERS, INT-SITE-MEMBERS |
 | Secret 부분 실패 조정 | DEC-CRD-001, architecture, database | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-REF, CRD-RETRY |
 | 서버 승인과 클립보드 완료 | DEC-CRD-002, api, ui-ux | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-AUDIT, COPY-CLIPBOARD |
 | 초기 관리자와 세션 수명주기 | DEC-AUTH-007, DEC-AUTH-008, DEC-AUTH-010 | AUTH-01, AUTH-02, ADM-05 | PH-AUTH-LOGIN, PH-AUTH-PASSWORD | AUTH-BOOTSTRAP, AUTH-LOCK, AUTH-SESSION |
@@ -26,6 +26,7 @@
 | 플랫폼·계정·공유·로그인·사용자 감사 이력 | DEC-AUD-002, api, database, security | ADM-06, ADM-08, CRD-05, CRD-06 | PH-INTEGRATION | INT-AUDIT-HISTORY |
 | 사용자 등록과 초기화 | DEC-AUTH-014, api, database | ADM-02, ADM-04, AUTH-02 | PH-USER-MANAGEMENT, PH-AUTH-PASSWORD | USR-REGISTER, USR-RESET, PWD-FORCED |
 | 사용자 기준 플랫폼 연결 | DEC-UX-007, api, database | ADM-03, CRD-04 | PH-USER-MANAGEMENT, PH-PERMISSION | USR-PLATFORM, INT-USER-PLATFORM |
+| 플랫폼 담당 이관과 계정 WRITE 경계 | DEC-ACL-001, DEC-ACL-004, api, database | PLT-04, CRD-04, ADM-03 | PH-PLATFORM, PH-PERMISSION | PERM-SHARE-OWNER, PERM-OWNER-TRANSFER |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단

@@ -5,7 +5,7 @@ status: draft
 
 ## 목표
 
-플랫폼 등록자·ADMIN의 사이트 공유와 READ/WRITE 권한 설정을 검증한다.
+플랫폼 담당자·ADMIN의 사이트 공유, 계정 READ/WRITE 및 담당 이관 설정을 검증한다.
 
 ## 범위
 

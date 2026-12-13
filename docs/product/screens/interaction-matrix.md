@@ -12,12 +12,13 @@
 | PLT-01 | 사이트 이름·도메인 검색 | platforms | 플랫폼 선택 후 계정 목록 | 결과 없음·세션 만료 |
 | SRC-01 | 플랫폼 선택 | platforms/{id}/credentials | 같은 화면 아래에 권한 있는 계정 표시 | 결과 없음·권한 회수 |
 | PLT-04 | 상세 및 계정 관리 | platforms, credentials | 상단 플랫폼 정보와 하단 계정 테이블 수정 | 재인증·버전 충돌 |
+| PLT-04 담당 변경 | ADMIN이 새 담당자 선택 | platforms/{id}/owner | 새 담당과 WRITE를 함께 반영하고 감사 기록 | 비활성 대상·재인증·버전 충돌 |
 | PLT-05 | 플랫폼 전체 삭제 | platforms/{id}/delete | 플랫폼과 하위 계정 숨김 | 재인증 실패·삭제 대상 수 변경 |
 | PLT-03 USER | 사이트 열기·아이디 복사·비밀번호 복사 | credentials launch/copy | 외부 폼의 각 필드에 직접 붙여넣기 | 새 탭·클립보드 실패, 권한 회수 |
 | PLT-03 ADMIN | 전체 계정 관리 | platforms, credentials | 관리 메타데이터와 수정·삭제·권한 진입 | 역할 불일치·동시 변경 |
 | CRD-02 | 수정 | credentials | exact version 갱신 | 412·Secret 실패 |
 | ADM-05 | 미사용 처리 | admin/users/{id}/status | 기존 세션 폐기 | 마지막 활성 ADMIN 보호 |
-| CRD-04 | 등록자·ADMIN이 사이트 사용자 추가·권한 변경 | platforms/{id}/permissions | 미등록 활성 USER를 READ로 추가하고 양쪽 목록 재조회, 필요한 경우 권한 변경 | 미사용 대상·동시 변경 |
+| CRD-04 | 담당자·ADMIN이 사이트 사용자 추가·권한 변경 | platforms/{id}/permissions | 미등록 활성 USER를 READ로 추가하고 양쪽 목록 재조회, 필요한 경우 권한 변경 | 미사용 대상·동시 변경 |
 | ADM-06 | 관리자 첫 화면·사용 현황 | admin/audit/summary, admin/audit | 플랫폼·계정·사용자 요약과 전체 감사, 이벤트 전후 값 확인 | ADMIN 외 접근·요약 또는 목록 실패 |
 | ADM-08 | 삭제·변경 이력 조회 | admin/*/{id}/history | 허용된 과거 상태 표시 | ADMIN 외 접근 |
 
