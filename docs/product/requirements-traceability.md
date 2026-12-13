@@ -7,12 +7,13 @@
 | 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
-| 관리자 READ/WRITE 설정 | DEC-UX-002, domain-model, api | CRD-04 | PH-PERMISSION | PERM-ROLE-SPLIT, PERM-OFFBOARD |
+| 사이트 사용자를 READ로 추가하고 권한 변경 | DEC-ACL-001, domain-model, api | PLT-04, CRD-04 | PH-PERMISSION | PERM-ADD-READ, PERM-ROLE-SPLIT, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
 | 사이트 검색 후 하단 계정 목록과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
 | 관리자 계정 활동 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
-| Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-OFFBOARD |
+| 사이트 권한을 하위 계정에 적용 | DEC-ACL-001, domain-model | PLT-03, PLT-04, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-SITE-SCOPE |
+| 플랫폼 등록 및 초기 사용자의 READ 부여 | DEC-ACL-003, api, database | PLT-02, PLT-04 | PH-PLATFORM, PH-PERMISSION | PLT-INITIAL-USERS, INT-SITE-MEMBERS |
 | Secret 부분 실패 조정 | DEC-CRD-001, architecture, database | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-REF, CRD-RETRY |
 | 서버 승인과 클립보드 완료 | DEC-CRD-002, api, ui-ux | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-AUDIT, COPY-CLIPBOARD |
 | 초기 관리자와 세션 수명주기 | DEC-AUTH-007, DEC-AUTH-008, DEC-AUTH-010 | AUTH-01, AUTH-02, ADM-05 | PH-AUTH-LOGIN, PH-AUTH-PASSWORD | AUTH-BOOTSTRAP, AUTH-LOCK, AUTH-SESSION |

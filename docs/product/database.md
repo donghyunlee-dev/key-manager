@@ -29,21 +29,15 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 ## platform_permission
 
-`platform_id, user_id, level, granted_by, granted_at, revoked_at`
+`platform_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수하며, platform 생성자는 기본 관리 권한을 가진다. 생성자가 비활성화되어도 Platform은 유지되고, 권한 공백은 ADMIN이 다른 사용자에게 MANAGE를 부여해 해결한다.
+permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 활성 USER만 유효하다. ADMIN을 통한 신규 등록은 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. USER가 등록한 플랫폼은 생성자 WRITE, ADMIN이 등록한 플랫폼은 선택한 초기 사용자 READ를 플랫폼 생성과 함께 확정한다.
 
 ## credential
 
 `id, platform_id, username, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
 username은 편집 가능한 외부 로그인 ID다. PK와 권한 연결에는 UUID를 사용한다. username에 유일성 제약을 부여하지 않는다. secret_id는 unique이고 secret_version은 양수다. 외부 비밀번호는 Secret Manager의 정확한 버전을 참조한다.
-
-## credential_user_permission
-
-`credential_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
-
-유효 권한은 revoked_at이 null이고 대상이 활성 USER인 행이다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 미사용 처리 시 기존 권한 행과 Credential은 유지하고 미사용 사용자의 권한은 계산에서 제외한다. 활성 WRITE 담당자가 없어도 ADMIN이 새 담당자를 지정할 수 있다.
 
 ## credential_history
 
@@ -57,7 +51,7 @@ append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한�
 
 ## 인덱스
 
-Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version 인덱스를 생성한다.
+Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 platform_permission user_id·platform_id, audit actor·created_at, audit credential·created_at, history credential·version 인덱스를 생성한다.
 
 ## Platform·사용자 변경 이력
 

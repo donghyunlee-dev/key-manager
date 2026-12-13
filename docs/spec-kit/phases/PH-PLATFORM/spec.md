@@ -11,7 +11,7 @@ Platform 관리을 독립적으로 구현하고 검증한다.
 
 - 관련 화면: PLT-01, PLT-02, PLT-03, PLT-04, PLT-05
 - 선행 Phase: PH-USER-MANAGEMENT
-- 산출물: Platform CRUD와 삭제 제약
+- 산출물: Platform CRUD, 사이트 생성 시 기본 권한, 삭제 제약
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 

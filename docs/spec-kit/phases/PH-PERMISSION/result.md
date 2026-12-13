@@ -1,4 +1,4 @@
-# 관리자 READ/WRITE 권한 설정 결과
+# 사이트 사용자와 READ/WRITE 권한 설정 결과
 
 phase_id: PH-PERMISSION
 status: not_started

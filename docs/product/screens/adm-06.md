@@ -4,7 +4,7 @@ screen_id: ADM-06
 status: draft  
 related_phase: PH-FRONTEND-SHELL, PH-CREDENTIAL, PH-SEARCH-COPY
 
-관리자는 로그인 직후 **사용 현황**(`/admin/audit`)에 진입한다. 왼쪽 메뉴는 **사용 현황 · 사용자 · 전체 플랫폼** 순서로 구성한다. 첫 화면에서 다음 정보를 위에서 아래로 확인한다.
+관리자는 로그인 직후 **사용 현황**(`/admin/audit`)에 진입한다. 공통 헤더 아래 본문에 **플랫폼 관리**와 **사용자 관리** 버튼을 배치한다. 첫 화면에서 다음 정보를 위에서 아래로 확인한다.
 
 | 영역 | 표시 기준 |
 |---|---|

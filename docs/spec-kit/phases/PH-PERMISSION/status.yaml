@@ -1,5 +1,5 @@
 phase_id: PH-PERMISSION
-title: 관리자 READ/WRITE 권한 설정
+title: 사이트 사용자와 READ/WRITE 권한 설정
 status: planned
 review_status: pending
 owner: null
@@ -7,10 +7,10 @@ started_at: null
 completed_at: null
 updated_at: 2026-12-13
 depends_on:
-  - PH-CREDENTIAL
+  - PH-PLATFORM
 related_screens:
   - CRD-04
-deliverable: 권한 부여·회수·경합 보호
+deliverable: 미등록 사용자 후보·기본 READ 추가·권한 변경
 verification:
   status: not_started
   last_run_at: null

@@ -1,14 +1,16 @@
-# 관리자 READ/WRITE 권한 설정 검증 계획
+# 사이트 사용자와 READ/WRITE 권한 설정 검증 계획
 
 phase_id: PH-PERMISSION
 
 ## 필수 시나리오
 
-- **PERM-MANAGE** · Platform MANAGE만 가진 사용자는 해당 Credential을 복사·수정·공유할 수 없다. WRITE는 리소스 이력을 읽지 못한다.
-- **PERM-OFFBOARD** · 플랫폼의 유일한 MANAGE 및 Credential의 유일한 WRITE 담당자를 후임 없이 미사용 처리할 수 있다. 기존 플랫폼·Credential은 유지되고, ADMIN이 새 활성 담당자에게 각 관리 권한을 부여하면 새 담당자가 접근할 수 있다. 상태 변경과 권한 부여는 각각 감사된다.
-- **PERM-REVOKE** · 권한 회수 완료 다음 요청에서는 검색 결과, 직접 조회와 복사에서 해당 Credential을 열 수 없다.
+- **PERM-SITE-SCOPE** · 사이트 A의 READ는 사이트 A 아래 계정을 조회·복사할 수 있고 쓰기는 거절된다. WRITE는 실제 관리 요청을 수행할 수 있고, 사이트 B에 권한이 없으면 목록·직접 조회·복사에서 접근할 수 없다. WRITE도 사용자 권한을 설정할 수 없다.
+- **PERM-OFFBOARD** · 사이트의 유일한 WRITE 담당자를 후임 없이 미사용 처리할 수 있다. 플랫폼과 Credential은 유지되고, ADMIN이 다른 활성 사용자를 READ로 추가한 뒤 필요하면 WRITE로 변경한다.
+- **PERM-REVOKE** · 권한 회수 완료 다음 요청에서는 플랫폼 목록, 계정 직접 조회와 복사에서 해당 사이트에 접근할 수 없다.
 
-- **PERM-ROLE-SPLIT** · WRITE를 가진 USER가 권한 목록·부여·회수 API에 직접 접근하면 403이다. ADMIN은 이 API를 사용하고 복사·사이트 열기 직접 호출에서는 403을 받는다.
+- **PERM-ROLE-SPLIT** · 사이트 WRITE를 가진 USER가 권한 목록·부여·회수 API에 직접 접근하면 403이다. ADMIN은 이 API를 사용하고 복사·사이트 열기 직접 호출에서는 403을 받는다.
+
+- **PERM-ADD-READ** · 후보 결과에 권한이 이미 있는 사용자·미사용 사용자·ADMIN이 포함되지 않는다. 추가 성공 후 사용자가 READ로 표시되고 후보에서 제외된다. 재요청과 두 관리자의 경합은 한 건만 추가하며 기존 WRITE를 READ로 낮추지 않는다. 관리자에서 별도 권한 변경을 저장해 기존 사용자에게 WRITE를 부여할 수 있다.
 
 ## 보안 시나리오
 

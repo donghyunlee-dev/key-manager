@@ -1,4 +1,4 @@
-# 관리자 READ/WRITE 권한 설정 구현 계획
+# 사이트 사용자와 READ/WRITE 권한 설정 구현 계획
 
 phase_id: PH-PERMISSION
 

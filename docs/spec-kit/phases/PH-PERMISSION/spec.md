@@ -1,17 +1,17 @@
-# 관리자 READ/WRITE 권한 설정
+# 사이트 사용자와 READ/WRITE 권한 설정
 
 phase_id: PH-PERMISSION
 status: draft
 
 ## 목표
 
-관리자 READ/WRITE 권한 설정을 독립적으로 구현하고 검증한다.
+사이트 사용자와 READ/WRITE 권한 설정을 독립적으로 구현하고 검증한다.
 
 ## 범위
 
 - 관련 화면: CRD-04
-- 선행 Phase: PH-CREDENTIAL
-- 산출물: 권한 부여·회수·경합 보호
+- 선행 Phase: PH-PLATFORM
+- 산출물: 미등록 사용자 후보, 기본 READ 추가·기존 권한 변경, 사이트 단위 인가
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 

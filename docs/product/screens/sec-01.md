@@ -6,7 +6,7 @@ related_phase: PH-AUDIT-PASSWORD
 
 ## 목적
 
-Credential 등록·수정·삭제·권한 변경, Platform 삭제·권한 변경, 관리자 사용자 변경 전에 현재 로그인 비밀번호를 재확인한다.
+Credential 등록·수정·삭제, Platform 삭제·기존 사용자의 권한 변경 및 회수, 관리자 사용자 변경 전에 현재 로그인 비밀번호를 재확인한다.
 
 ## 규칙
 
