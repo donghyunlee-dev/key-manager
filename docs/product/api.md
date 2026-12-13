@@ -45,19 +45,18 @@
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
 | GET /platforms | `q,cursor,limit` → 이름 또는 도메인의 대소문자 구분 없는 부분 일치를 적용한 활성 Platform 목록. 검색어가 비어 있으면 활성 목록을 반환한다. |
-| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag |
+| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag. MANAGE·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
 | POST /platforms | `{name,url,description?,confirmDuplicate?}` → 생성된 Platform. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
 | PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform |
-| POST /platforms/{id}/delete | `{reauthPassword}`와 If-Match → 204. 활성 Credential이 있으면 409다. |
+| POST /platforms/{id}/delete | `{reauthPassword,expectedActiveCredentialCount}`와 If-Match → 플랫폼과 활성 Credential을 소프트 삭제하고 204. 알려준 계정 수와 달라졌으면 409다. |
 | GET /platforms/{id}/permissions | `cursor,limit` → 현재 관리 권한 목록 |
 | PUT /platforms/{id}/permissions/{userId} | `{level:"MANAGE",reauthPassword}` → 현재 권한 |
 | POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
-| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 읽을 수 있는 Credential 목록 |
-| POST /platforms/{id}/credentials | `{name,username,password,loginUrlOverride?,writeUserId?,reauthPassword}` → 생성된 Credential. USER는 자신에게 WRITE를 받는다. ADMIN 요청에는 `writeUserId`로 활성 USER 담당자를 지정하며 생성과 같은 DB 커밋에서 WRITE를 부여한다. |
-| GET /credentials/search | `platformId,q,cursor,limit` → 지정 플랫폼의 활성 Credential을 별칭의 대소문자 구분 없는 부분 일치로 검색. `platformId` 필수. USER는 권한 범위 안에서만 조회한다. |
+| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 조회할 수 있는 활성 Credential 목록. 상위 플랫폼이 삭제된 경우 404다. |
+| POST /platforms/{id}/credentials | `{username,password,reauthPassword}` → 생성된 Credential. USER 생성자의 WRITE를 같은 DB 커밋에서 반영한다. |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | WRITE 또는 ADMIN. Credential 요약과 ETag |
-| PATCH /credentials/{id} | `{name?,username?,password?,loginUrlOverride?,reauthPassword}`와 If-Match → 수정된 Credential. 생략한 Secret 필드는 기존 값을 유지한다. `loginUrlOverride:null`은 기본 URL로 되돌린다. |
+| PATCH /credentials/{id} | `{username,password,reauthPassword}`와 If-Match → 수정된 Credential. `password`는 새로 입력한 외부 계정 비밀번호이며 변경 없는 외부 ID도 함께 제출한다. |
 | POST /credentials/{id}/delete | `{reauthPassword}`와 If-Match → 204 |
 | POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
 | POST /credentials/{id}/launch | 본문 없음 → `{url}` |
@@ -67,9 +66,11 @@
 
 복사와 접속은 USER의 유효한 READ/WRITE를 요구한다. ADMIN 세션에서 이 전용 경로를 직접 호출하면 403을 반환한다. Credential 권한 목록·부여·회수에 USER가 직접 접근해도 403이다. 관리용 목록·상세에는 비밀값을 포함하지 않는다.
 
-Credential 요약은 `id,platformId,name,loginUrlOverride,launchHost,version`을 포함한다. 사용자명과 비밀번호는 각각 명시적인 복사 요청에서만 반환한다. Secret ID·버전은 내부 값이다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키의 정규화는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 승인된 HTTPS URL만 반환하며 감사에는 앱이 목적지 이동을 승인한 결과를 기록한다. 목록에 표시하는 목적지 호스트는 같은 URL 선택 규칙을 사용한다. 사용자 클릭으로 열린 독립된 새 탭이 이 URL로 이동하며 외부 사이트에 계정 정보를 자동 전달하지 않는다.
+Credential 요약은 `id,platformId,username,version`을 포함한다. `username`은 외부 로그인 ID이고 수정할 수 있다. 계정의 PK와 권한 연결에는 별도의 UUID를 사용한다. 비밀번호는 명시적 복사 성공 응답의 `value`에만 포함되고 Secret ID·버전은 내부 값이다. `reauthPassword`는 현재 Key Manager 로그인 비밀번호다.
 
-복사 요청은 권한 확인, 정확한 Secret 버전 조회, 서버 감사 기록 순서로 처리한다. 감사 커밋 후에만 `{value}`를 반환한다. 계정 활동에는 서버의 전달 승인을 아이디 또는 비밀번호 복사 요청으로 기록한다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
+플랫폼 폼의 비고는 API의 `description`에 여러 줄 텍스트로 전달한다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 플랫폼의 승인된 HTTPS URL을 사용한다. 감사에는 앱의 목적지 이동 승인 결과를 기록한다. 새 탭은 이 URL로 이동하고 계정 정보는 사용자가 직접 붙여넣는다.
+
+복사 요청은 권한 확인, 요청한 값 조회, 서버 감사 기록 순서로 처리한다. 아이디는 승인된 조회 메타데이터에서 읽고, 비밀번호 복사에만 정확한 Secret 버전 조회를 수행한다. 감사 커밋 후에만 `{value}`를 반환한다. 계정 활동에는 서버의 전달 승인을 아이디 또는 비밀번호 복사 요청으로 기록한다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
 
 ## 이력과 감사
 
@@ -84,7 +85,7 @@ Credential 요약은 `id,platformId,name,loginUrlOverride,launchHost,version`을
 | GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 계정 활동은 해당 Credential로 필터링한 감사 조회를 사용한다. |
 | GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
 
-`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 조회 범위는 `from` 포함, `to` 제외이며 같은 시각에는 이벤트 ID로 최신순 정렬을 확정한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialName,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·계정·작업자 이름은 이벤트 당시 값을 사용한다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
+`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 조회 범위는 `from` 포함, `to` 제외이며 같은 시각에는 이벤트 ID로 최신순 정렬을 확정한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialLabel,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·작업자 이름과 계정 라벨은 이벤트 당시 값을 사용한다. 계정 라벨은 마스킹한 외부 로그인 ID와 내부 계정 식별자를 사용한다. 전체 외부 로그인 ID를 마스킹 없이 기록하지 않는다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
 
 ## 관리자 사용 현황 집계
 

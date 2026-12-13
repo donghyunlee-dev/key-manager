@@ -9,7 +9,9 @@
 | ADM-04 | 초기화 | admin/users/{id}/reset-password | 대상 세션 폐기 | 관리자 재인증 실패 |
 | PLT-02 | 플랫폼 등록 | platforms | 중복 안내 확인 후 신규 생성 | 중복 확인 필요 |
 | PLT-01 | 사이트 이름·도메인 검색 | platforms | 플랫폼 선택 후 계정 목록 | 결과 없음·세션 만료 |
-| SRC-01 | 플랫폼 안에서 계정 별칭 검색 | credentials/search | 사용할 계정 행으로 이동 | 결과 없음·권한 회수 |
+| SRC-01 | 플랫폼 선택 | platforms/{id}/credentials | 같은 화면 아래에 권한 있는 계정 표시 | 결과 없음·권한 회수 |
+| PLT-04 | 상세 및 계정 관리 | platforms, credentials | 상단 플랫폼 정보와 하단 계정 테이블 수정 | 재인증·버전 충돌 |
+| PLT-05 | 플랫폼 전체 삭제 | platforms/{id}/delete | 플랫폼과 하위 계정 숨김 | 재인증 실패·삭제 대상 수 변경 |
 | PLT-03 USER | 사이트 열기·아이디 복사·비밀번호 복사 | credentials launch/copy | 외부 폼의 각 필드에 직접 붙여넣기 | 새 탭·클립보드 실패, 권한 회수 |
 | PLT-03 ADMIN | 전체 계정 관리 | platforms, credentials | 관리 메타데이터와 수정·삭제·권한 진입 | 역할 불일치·동시 변경 |
 | CRD-02 | 수정 | credentials | exact version 갱신 | 412·Secret 실패 |

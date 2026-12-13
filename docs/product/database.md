@@ -25,7 +25,7 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 `id, name, url, description, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
-활성 Platform만 일반 목록에 노출한다. 이름·URL만 필수이며 설명은 비워둘 수 있다. 정규화 URL을 검색할 수 있는 비고유 인덱스를 둔다. 동일 키의 확인·생성은 직렬화한다. 활성 Credential이 있으면 삭제를 거부한다.
+활성 Platform만 일반 목록에 노출한다. 이름·URL만 필수이며 설명은 비워둘 수 있다. 정규화 URL을 검색할 수 있는 비고유 인덱스를 둔다. 동일 키의 확인·생성은 직렬화한다. 플랫폼 전체 삭제는 하위 활성 Credential의 deleted_at·deleted_by·version과 함께 갱신한다. 삭제 직전 계정 수 확인, 상태 변경, 감사 기록은 같은 DB 트랜잭션을 사용한다.
 
 ## platform_permission
 
@@ -35,9 +35,9 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 ## credential
 
-`id, platform_id, name, login_url_override, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
+`id, platform_id, username, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
-활성 별칭은 Platform 내에서 유일하게 한다. secret_id는 unique, secret_version은 양수다.
+username은 편집 가능한 외부 로그인 ID다. PK와 권한 연결에는 UUID를 사용한다. username에 유일성 제약을 부여하지 않는다. secret_id는 unique이고 secret_version은 양수다. 외부 비밀번호는 Secret Manager의 정확한 버전을 참조한다.
 
 ## credential_user_permission
 
@@ -47,17 +47,17 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 ## credential_history
 
-허용한 변경 필드와 전후 메타데이터만 JSONB로 보존한다. `credential_id, version` unique. 허용 필드는 이름, Platform ID, 로그인 URL 재정의, 삭제 상태다. 비밀번호·사용자명·Secret 참조 및 payload는 이력에 저장하지 않는다.
+허용한 변경 필드와 전후 메타데이터만 JSONB로 보존한다. `credential_id, version` unique. 허용 메타데이터는 Platform ID, 마스킹한 로그인 ID, 삭제 상태다. 로그인 ID가 변경되면 변경 항목 표시와 마스킹한 값만 남긴다. 비밀번호·외부 로그인 ID 원문·Secret 참조 및 payload는 이력에 저장하지 않는다.
 
 ## audit_log
 
 `id, actor_user_id, target_user_id, platform_id, credential_id, action, outcome, reason_code, changed_fields, request_id, version, created_at`
 
-append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다. 계정 활동용 등록·수정·복사 승인 이벤트에 `actor_name_snapshot, platform_name_snapshot, destination_host, credential_name_snapshot`을 남긴다. 복사는 `copied_field`로 구분하고, 수정의 `changed_fields`에는 변경 항목명만 남긴다. 비밀값·전체 접속 URL·쿼리는 계정 활동에 포함하지 않는다.
+append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다. 계정 활동용 등록·수정·복사 승인 이벤트에 `actor_name_snapshot, platform_name_snapshot, destination_host, credential_label_snapshot`을 남긴다. 복사는 `copied_field`로 구분하고, 수정의 `changed_fields`에는 변경 항목명만 남긴다. 계정 라벨은 마스킹한 외부 로그인 ID와 내부 계정 식별자로 구성한다. 비밀번호·외부 로그인 ID 원문·전체 접속 URL·쿼리는 계정 활동에 포함하지 않는다.
 
 ## 인덱스
 
-Platform 이름·도메인과 활성 Credential의 플랫폼별 별칭 검색, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version, 활성 별칭 partial unique index를 생성한다.
+Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version 인덱스를 생성한다.
 
 ## Platform·사용자 변경 이력
 

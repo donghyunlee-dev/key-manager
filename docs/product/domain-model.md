@@ -6,9 +6,9 @@ User는 UUID, 이름, 고유 로그인 ID, 비밀번호 해시, USER 또는 ADMI
 
 ## Platform과 Credential
 
-Platform은 외부 서비스 이름, HTTPS URL, 설명, 버전과 삭제 메타데이터를 가진다. 활성 Credential이 있으면 삭제할 수 없다. Platform 생성자에게 최초 MANAGE를 부여한다. 생성자 비활성화 이후에도 Platform은 유지한다. ADMIN은 다른 활성 사용자에게 MANAGE를 부여할 수 있다.
+Platform은 외부 서비스 이름, HTTPS URL, 설명, 버전과 삭제 메타데이터를 가진다. 플랫폼 전체 삭제는 현재 로그인 비밀번호 재확인 후 플랫폼과 활성 Credential을 함께 소프트 삭제한다. 플랫폼 MANAGE 또는 ADMIN만 실행한다. Platform 생성자에게 최초 MANAGE를 부여한다. 생성자 비활성화 이후에도 Platform은 유지한다. ADMIN은 다른 활성 사용자에게 MANAGE를 부여할 수 있다.
 
-Credential은 Platform 소속 외부 업무 계정이다. DB에는 별칭·로그인 URL 재정의·Secret 참조·정확한 숫자 버전만 저장한다. Credential을 생성한 USER에게는 WRITE를 부여한다. ADMIN이 생성하면 지정한 활성 USER에게 WRITE를 부여한다. 생성과 최초 WRITE는 한 DB 트랜잭션에서 확정한다. 삭제된 Platform·Credential은 일반 요청에서 제외한다.
+Credential은 Platform 소속 외부 업무 계정이다. DB에는 변경 가능한 외부 로그인 ID와 정확한 Secret 버전 참조를 저장한다. Credential 식별자는 불변 UUID다. Credential을 생성한 USER에게는 WRITE를 같은 DB 트랜잭션에서 부여한다. ADMIN은 생성 뒤 필요한 활성 USER에게 WRITE를 부여한다. 접속은 플랫폼 URL을 사용한다. 삭제된 Platform·Credential은 일반 요청에서 제외한다.
 
 ## 행위별 권한
 
@@ -20,7 +20,7 @@ Credential은 Platform 소속 외부 업무 계정이다. DB에는 별칭·로�
 | Platform 수정·삭제 | 해당 Platform MANAGE, ADMIN |
 | Platform MANAGE 목록·부여·회수 | ADMIN |
 | 활성 Platform에 Credential 생성 | USER, ADMIN |
-| Credential 업무 조회·목록·검색 | USER 중 해당 Credential READ 또는 WRITE, ADMIN은 관리용 메타데이터 조회 |
+| Credential 업무 조회·목록 | USER 중 해당 Credential READ 또는 WRITE, ADMIN은 관리용 메타데이터 조회 |
 | Credential 아이디·비밀번호 복사와 사이트 열기 | USER 중 해당 Credential READ 또는 WRITE |
 | Credential 편집·삭제 | USER 중 해당 Credential WRITE, ADMIN |
 | Credential READ/WRITE 목록·부여·회수 | ADMIN |
@@ -30,4 +30,4 @@ Platform MANAGE와 Credential 권한은 독립적이다. MANAGE는 Credential �
 
 ## 감사와 이력
 
-AuditEvent에는 action, outcome, actor, target, request_id, version, reason_code를 기록한다. 변경 이력에는 허용된 업무 메타데이터만 저장한다. 관리자 계정 활동은 성공한 Credential 등록·수정과 서버가 승인한 복사를 조회한다. 당시 작업자와 플랫폼 이름·접속 도메인·계정 별칭을 이벤트에 남긴다. 수정에는 바뀐 항목명, 복사에는 요청한 필드 종류를 기록한다. 내부 인증·권한·운영 이벤트는 계정 활동의 범위에서 제외한다. 삭제된 업무 데이터의 제품 복구는 범위에서 제외한다.
+AuditEvent에는 action, outcome, actor, target, request_id, version, reason_code를 기록한다. 변경 이력에는 허용된 업무 메타데이터만 저장한다. 관리자 계정 활동은 성공한 Credential 등록·수정과 서버가 승인한 복사를 조회한다. 당시 작업자와 플랫폼 이름·접속 도메인·마스킹한 계정 라벨을 이벤트에 남긴다. 수정에는 바뀐 항목명, 복사에는 요청한 필드 종류를 기록한다. 내부 인증·권한·운영 이벤트는 계정 활동의 범위에서 제외한다. 삭제된 업무 데이터의 제품 복구는 범위에서 제외한다.

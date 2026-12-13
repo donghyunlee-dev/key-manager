@@ -1,28 +1,11 @@
 # 계정 삭제 확인
 
-screen_id: CRD-03
-status: draft
+screen_id: CRD-03  
+status: draft  
 related_phase: PH-CREDENTIAL
 
-## 목적
+Credential WRITE 또는 ADMIN이 플랫폼 상세 테이블의 계정 행 우측 **삭제** 아이콘을 누른다. 대상 로그인 ID를 확인하고 현재 Key Manager 로그인 비밀번호로 재인증한다. 성공하면 대상 Credential의 삭제 시각과 삭제자를 기록하고 계정 목록에서 숨긴다.
 
-Credential WRITE 또는 ADMIN이 선택한 계정을 삭제한다.
+취소나 재인증 실패 시 행을 유지한다. 동시 수정으로 버전이 달라진 경우 최신 행을 표시하고 삭제를 다시 확인한다.
 
-## 구성
-
-실제 업무 데이터, 권한에 따른 작업, 로딩·빈 상태·오류 상태를 제공한다. Tailwind CSS 로컬 컴포넌트를 사용하며 아이콘에는 접근 가능한 이름과 Tooltip을 제공한다.
-
-## 규칙
-
-Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요한 경우 본인 비밀번호를 확인한다. 외부 계정 비밀번호는 화면에 표시하지 않는다. 권한 회수와 세션 만료 시 입력값과 캐시를 폐기한다.
-
-## 검증
-
-정상 흐름, 잘못된 입력, 권한 우회, 동시 변경, 비밀값의 DOM·로그·브라우저 저장소 유출이 없는지 검증한다.
-
-## 추적
-
-- Phase: PH-CREDENTIAL
-- API: POST /credentials/{id}/delete · [API 계약](../api.md)
-- Test: Phase의 test.md에 연결
-- Result: Phase의 result.md에 기록
+[API 계약](../api.md) · POST /credentials/{id}/delete

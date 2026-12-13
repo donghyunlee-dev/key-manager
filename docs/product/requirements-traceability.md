@@ -9,7 +9,7 @@
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
 | 관리자 READ/WRITE 설정 | DEC-UX-002, domain-model, api | CRD-04 | PH-PERMISSION | PERM-ROLE-SPLIT, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
-| 사이트 검색 후 계정 검색과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
+| 사이트 검색 후 하단 계정 목록과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
 | 관리자 계정 활동 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
 | Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-OFFBOARD |
@@ -20,6 +20,8 @@
 | 외부 로그인 수동 붙여넣기 | DEC-UX-002, ui-ux, api | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-EXTERNAL-FORM |
 | 사용자 미사용 처리와 새 담당자 지정 | DEC-ACL-002, api, domain-model | ADM-05, PLT-03, CRD-04 | PH-USER-MANAGEMENT, PH-PERMISSION | USR-DISABLE, PERM-OFFBOARD |
 | 관리자 첫 화면의 사용 현황 | DEC-UX-004, ui-ux, api, database | AUTH-01, ADM-06 | PH-FRONTEND-SHELL, PH-SEARCH-COPY, PH-INTEGRATION | UI-ROLE-SPLIT, ACTIVITY-SUMMARY, INT-ACCOUNT-ACTIVITY |
+| 사용자 세로 목록과 계정 인라인 관리 | DEC-UX-005, DEC-CRD-003, ui-ux, api | PLT-01, PLT-03, PLT-04, CRD-01~03 | PH-PLATFORM, PH-CREDENTIAL | PLT-STACK, CRD-INLINE, INT-PLATFORM-DETAIL |
+| 플랫폼 전체 소프트 삭제 | DEC-PLT-003, api, database | PLT-04, PLT-05 | PH-PLATFORM | PLT-DELETE |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단
