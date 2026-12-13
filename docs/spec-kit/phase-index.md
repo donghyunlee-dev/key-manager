@@ -9,7 +9,7 @@
 | PH-PLATFORM | Platform 관리 | planned | PH-USER-MANAGEMENT | Platform CRUD |
 | PH-CREDENTIAL | Credential과 Secret | planned | PH-PLATFORM | Secret adapter·정합성 |
 | PH-PERMISSION | 관리자 READ/WRITE 권한 설정 | planned | PH-CREDENTIAL | 권한·회수·경합 |
-| PH-SEARCH-COPY | 검색과 복사 | planned | PH-PERMISSION | 검색·copy·감사 |
+| PH-SEARCH-COPY | 검색과 복사 | planned | PH-PERMISSION | 사이트·계정 검색, 복사·접속, 관리자 계정 활동 |
 | PH-FRONTEND-SHELL | 역할별 React 화면 틀과 Tailwind | planned | PH-AUTH-LOGIN | 라우팅·공통 UI |
 | PH-INTEGRATION | 통합·보안 검증 | planned | 전체 MVP | E2E·재현 배포·DB와 Secret 참조 복구 |
 

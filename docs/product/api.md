@@ -44,7 +44,7 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| GET /platforms | `q,cursor,limit` → Platform 요약 목록 |
+| GET /platforms | `q,cursor,limit` → 이름 또는 도메인의 대소문자 구분 없는 부분 일치를 적용한 활성 Platform 목록. 검색어가 비어 있으면 활성 목록을 반환한다. |
 | GET /platforms/{id} | `{id,name,url,description,version}`과 ETag |
 | POST /platforms | `{name,url,description?,confirmDuplicate?}` → 생성된 Platform. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
 | PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform |
@@ -54,7 +54,7 @@
 | POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
 | GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 읽을 수 있는 Credential 목록 |
 | POST /platforms/{id}/credentials | `{name,username,password,loginUrlOverride?,writeUserId?,reauthPassword}` → 생성된 Credential. USER는 자신에게 WRITE를 받는다. ADMIN 요청에는 `writeUserId`로 활성 USER 담당자를 지정하며 생성과 같은 DB 커밋에서 WRITE를 부여한다. |
-| GET /credentials/search | `q,platformId?,cursor,limit` → 이름과 Platform 기준의 권한 적용 검색 |
+| GET /credentials/search | `platformId,q,cursor,limit` → 지정 플랫폼의 활성 Credential을 별칭의 대소문자 구분 없는 부분 일치로 검색. `platformId` 필수. USER는 권한 범위 안에서만 조회한다. |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | WRITE 또는 ADMIN. Credential 요약과 ETag |
 | PATCH /credentials/{id} | `{name?,username?,password?,loginUrlOverride?,reauthPassword}`와 If-Match → 수정된 Credential. 생략한 Secret 필드는 기존 값을 유지한다. `loginUrlOverride:null`은 기본 URL로 되돌린다. |
@@ -69,21 +69,21 @@
 
 Credential 요약은 `id,platformId,name,loginUrlOverride,launchHost,version`을 포함한다. 사용자명과 비밀번호는 각각 명시적인 복사 요청에서만 반환한다. Secret ID·버전은 내부 값이다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키의 정규화는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 승인된 HTTPS URL만 반환하며 감사에는 앱이 목적지 이동을 승인한 결과를 기록한다. 목록에 표시하는 목적지 호스트는 같은 URL 선택 규칙을 사용한다. 사용자 클릭으로 열린 독립된 새 탭이 이 URL로 이동하며 외부 사이트에 계정 정보를 자동 전달하지 않는다.
 
-복사 요청은 권한 확인, 정확한 Secret 버전 조회, 서버 감사 기록 순서로 처리한다. 감사 커밋 후에만 `{value}`를 반환한다. 감사 이벤트의 성공은 서버의 전달 승인이다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
+복사 요청은 권한 확인, 정확한 Secret 버전 조회, 서버 감사 기록 순서로 처리한다. 감사 커밋 후에만 `{value}`를 반환한다. 계정 활동에는 서버의 전달 승인을 아이디 또는 비밀번호 복사 요청으로 기록한다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
 
 ## 이력과 감사
 
-아래 목록은 커서 계약을 따르며 응답에는 승인된 변경 필드와 `action,outcome,actor,target,requestId,createdAt`를 포함한다. Credential·Platform·User 과거 상태는 ADMIN 전용이며 허용 필드의 변경 전후 값만 조회한다.
+아래 목록은 커서 계약을 따른다. Credential·Platform·User 과거 상태는 ADMIN 전용이며 허용 필드의 변경 전후 값만 조회한다. 계정 활동의 반환 필드는 아래의 별도 계약을 따른다.
 
 | 메서드 및 경로 | 범위 |
 |---|---|
-| GET /admin/audit | ADMIN 전체 감사. `action,outcome,actorUserId,targetUserId,platformId,credentialId,from,to,cursor,limit` |
+| GET /admin/audit | 관리자 계정 활동 전용. `action,actorUserId,platformId,credentialId,from,to,cursor,limit`로 필터링하고 최신순으로 반환한다. |
 | GET /admin/deleted | ADMIN 삭제된 Platform·Credential. `type,from,to,cursor,limit` |
 | GET /admin/users/{id}/history | ADMIN 사용자 상태·역할·기본 정보 변경 이력 |
-| GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 사용·공유 이벤트는 해당 Credential로 필터링한 감사 조회를 사용한다. |
+| GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 계정 활동은 해당 Credential로 필터링한 감사 조회를 사용한다. |
 | GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
 
-`GET /admin/audit`는 `credentialId` 필터도 지원한다. 복구 API는 제공하지 않는다.
+`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialName,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·계정·작업자 이름은 이벤트 당시 값을 사용한다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
 
 ## 실패 응답
 

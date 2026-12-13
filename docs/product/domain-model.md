@@ -24,10 +24,10 @@ Credential은 Platform 소속 외부 업무 계정이다. DB에는 별칭·로�
 | Credential 아이디·비밀번호 복사와 사이트 열기 | USER 중 해당 Credential READ 또는 WRITE |
 | Credential 편집·삭제 | USER 중 해당 Credential WRITE, ADMIN |
 | Credential READ/WRITE 목록·부여·회수 | ADMIN |
-| 전체 감사·삭제 목록·과거 값·리소스 이력 | ADMIN |
+| 계정 활동·삭제 목록·과거 값·리소스 이력 | ADMIN |
 
 Platform MANAGE와 Credential 권한은 독립적이다. MANAGE는 Credential 비밀 접근이나 공유 권한을 암묵적으로 부여하지 않는다. ADMIN은 전역 역할이고 개별 Credential 권한 행에는 READ/WRITE만 저장한다. Credential ACL 부여 대상은 ACTIVE 상태의 USER다. ADMIN은 후임 지정 여부에 관계없이 사용자를 미사용(DISABLED) 처리할 수 있다. 해당 사용자의 권한은 이후 요청에서 효력을 잃고 Platform과 Credential은 유지된다. 담당자가 비어 있는 동안에는 ADMIN이 관리할 수 있고 새 활성 사용자에게 MANAGE 또는 WRITE를 부여할 수 있다. 마지막 활성 ADMIN의 비활성화·강등은 거절한다.
 
 ## 감사와 이력
 
-AuditEvent에는 action, outcome, actor, target, request_id, version, reason_code를 기록한다. 변경 이력에는 허용된 업무 메타데이터만 저장한다. 관리자는 사용자 활동과 허용된 과거 변경을 조회할 수 있다. 삭제된 업무 데이터의 제품 복구는 범위에서 제외한다.
+AuditEvent에는 action, outcome, actor, target, request_id, version, reason_code를 기록한다. 변경 이력에는 허용된 업무 메타데이터만 저장한다. 관리자 계정 활동은 성공한 Credential 등록·수정과 서버가 승인한 복사를 조회한다. 당시 작업자와 플랫폼 이름·접속 도메인·계정 별칭을 이벤트에 남긴다. 수정에는 바뀐 항목명, 복사에는 요청한 필드 종류를 기록한다. 내부 인증·권한·운영 이벤트는 계정 활동의 범위에서 제외한다. 삭제된 업무 데이터의 제품 복구는 범위에서 제외한다.

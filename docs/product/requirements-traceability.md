@@ -9,7 +9,8 @@
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
 | 관리자 READ/WRITE 설정 | DEC-UX-002, domain-model, api | CRD-04 | PH-PERMISSION | PERM-ROLE-SPLIT, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
-| 검색·복사 | api, ui-ux | SRC-01, PLT-03 | PH-SEARCH-COPY | 권한 필터·감사 |
+| 사이트 검색 후 계정 검색과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
+| 관리자 계정 활동 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
 | Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-OFFBOARD |
 | Secret 부분 실패 조정 | DEC-CRD-001, architecture, database | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-REF, CRD-RETRY |

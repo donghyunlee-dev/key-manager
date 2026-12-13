@@ -1,28 +1,11 @@
 # 계정 검색 결과
 
-screen_id: SRC-01
-status: draft
+screen_id: SRC-01  
+status: draft  
 related_phase: PH-SEARCH-COPY
 
-## 목적
+플랫폼을 선택한 사용자 화면에서 **계정 검색** 입력으로 계정 별칭을 좁힌다. 결과는 선택한 사이트의 활성 계정 중 사용자에게 조회 권한이 있는 것만 표시한다. 별도 페이지 이동 없이 목록 행의 **사이트 열기 · 아이디 복사 · 비밀번호 복사**를 사용한다.
 
-사용자 플랫폼 화면 안에서 접근 권한이 있는 Credential을 검색한다.
+검색어를 지우면 해당 플랫폼의 계정 목록으로 돌아간다. 새 검색 중 계정 목록 위치를 유지하고, 결과가 없으면 검색어를 바꿀 수 있게 안내한다.
 
-## 구성
-
-실제 업무 데이터, 권한에 따른 작업, 로딩·빈 상태·오류 상태를 제공한다. Tailwind CSS 로컬 컴포넌트를 사용하며 아이콘에는 접근 가능한 이름과 Tooltip을 제공한다.
-
-## 규칙
-
-Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요한 경우 본인 비밀번호를 확인한다. 외부 계정 비밀번호는 화면에 표시하지 않는다. 권한 회수와 세션 만료 시 입력값과 캐시를 폐기한다.
-
-## 검증
-
-정상 흐름, 잘못된 입력, 권한 우회, 동시 변경, 비밀값의 DOM·로그·브라우저 저장소 유출이 없는지 검증한다.
-
-## 추적
-
-- Phase: PH-SEARCH-COPY
-- API: GET /credentials/search, POST /credentials/{id}/copy, POST /credentials/{id}/launch · [API 계약](../api.md)
-- Test: Phase의 test.md에 연결
-- Result: Phase의 result.md에 기록
+[플랫폼 상세·계정 목록](plt-03.md) · [API 계약](../api.md) · GET /credentials/search

@@ -8,13 +8,14 @@
 | ADM-02 | 사용자 등록 | admin/users | must_change_password 사용자 생성 | 중복 login_id |
 | ADM-04 | 초기화 | admin/users/{id}/reset-password | 대상 세션 폐기 | 관리자 재인증 실패 |
 | PLT-02 | 플랫폼 등록 | platforms | 중복 안내 확인 후 신규 생성 | 중복 확인 필요 |
-| PLT-01 | 목록·검색 | platforms | 권한에 맞는 목록 | 세션 만료 |
+| PLT-01 | 사이트 이름·도메인 검색 | platforms | 플랫폼 선택 후 계정 목록 | 결과 없음·세션 만료 |
+| SRC-01 | 플랫폼 안에서 계정 별칭 검색 | credentials/search | 사용할 계정 행으로 이동 | 결과 없음·권한 회수 |
 | PLT-03 USER | 사이트 열기·아이디 복사·비밀번호 복사 | credentials launch/copy | 외부 폼의 각 필드에 직접 붙여넣기 | 새 탭·클립보드 실패, 권한 회수 |
 | PLT-03 ADMIN | 전체 계정 관리 | platforms, credentials | 관리 메타데이터와 수정·삭제·권한 진입 | 역할 불일치·동시 변경 |
 | CRD-02 | 수정 | credentials | exact version 갱신 | 412·Secret 실패 |
 | ADM-05 | 미사용 처리 | admin/users/{id}/status | 기존 세션 폐기 | 마지막 활성 ADMIN 보호 |
 | CRD-04 | ADMIN 권한 설정 | permissions | 새 담당자 WRITE 부여·감사 | 미사용 대상 선택 |
-| ADM-06 | 사용자 감사 조회 | admin/audit | 기간·작업자·대상·행동·결과 필터 | ADMIN 외 접근 |
+| ADM-06 | 계정 활동 조회 | admin/audit | 누가 어느 사이트의 계정을 등록·수정·복사 요청했는지 확인 | ADMIN 외 접근 |
 | ADM-08 | 삭제·변경 이력 조회 | admin/*/{id}/history | 허용된 과거 상태 표시 | ADMIN 외 접근 |
 
 ## 화면별 검증 공통

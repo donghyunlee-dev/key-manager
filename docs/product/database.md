@@ -53,11 +53,11 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 `id, actor_user_id, target_user_id, platform_id, credential_id, action, outcome, reason_code, changed_fields, request_id, version, created_at`
 
-append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다.
+append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다. 계정 활동용 등록·수정·복사 승인 이벤트에 `actor_name_snapshot, platform_name_snapshot, destination_host, credential_name_snapshot`을 남긴다. 복사는 `copied_field`로 구분하고, 수정의 `changed_fields`에는 변경 항목명만 남긴다. 비밀값·전체 접속 URL·쿼리는 계정 활동에 포함하지 않는다.
 
 ## 인덱스
 
-활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version, 활성 별칭 partial unique index를 생성한다.
+Platform 이름·도메인과 활성 Credential의 플랫폼별 별칭 검색, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version, 활성 별칭 partial unique index를 생성한다.
 
 ## Platform·사용자 변경 이력
 
