@@ -27,6 +27,12 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 활성 Platform만 일반 목록에 노출한다. 활성 Credential이 있으면 삭제를 거부한다.
 
+## platform_permission
+
+`platform_id, user_id, level, granted_by, granted_at, revoked_at`
+
+level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수하며, platform 생성자는 기본 관리 권한을 가진다. 생성자가 비활성화되어도 Platform은 유지되고, 권한 공백은 ADMIN이 다른 사용자에게 MANAGE를 부여해 해결한다.
+
 ## credential
 
 `id, platform_id, name, login_url_override, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
