@@ -9,6 +9,12 @@
 - 테스트와 result.md 기록 없이는 completed로 전환하지 않는다.
 - 확정되지 않은 정책은 docs/product/open-decisions.md에 등록하고 임의 구현하지 않는다.
 
+## 결정사항 반영
+
+`open-decisions.md`는 결정 대기 목록을 관리하는 인덱스다. 확정된 결정은 해당 파일에만 업데이트하지 않는다.
+
+확정된 결정은 decision-log.md에 기록하고, 영향을 받는 PRD·아키텍처·도메인·DB·API·보안·UI/UX·화면 ID·Mermaid 프로세스·Phase 문서·요구사항 추적표에 일관되게 반영한다. 관련 없는 문서는 변경하지 않으며, 영향 범위가 불명확하면 구현을 시작하지 않고 검토 상태로 남긴다.
+
 ## 기술 기준
 
 - Backend: Java 25, Gradle, Spring Boot
