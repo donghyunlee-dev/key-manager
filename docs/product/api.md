@@ -73,7 +73,7 @@
 - POST /credentials/{id}/copy
 - POST /credentials/{id}/launch
 
-Platform 수정·삭제·Credential 관리 요청은 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
+Platform 생성 시 동일 URL이 있어도 서버는 저장을 차단하지 않는다. 기존 URL이 있으면 중복 여부를 응답에 포함하고, frontend는 사용자 확인 알럿을 표시한다. 사용자가 확인하면 저장 요청을 완료한다. Platform 식별자는 자동 생성 ID를 사용한다. Platform 수정·삭제·Credential 관리 요청은 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
 
 ## Permission·History·Audit
 
