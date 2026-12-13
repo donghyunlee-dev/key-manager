@@ -6,20 +6,22 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 ## users
 
-`id, name, login_id, password_hash, role, status, must_change_password, failed_login_count, locked_at, auth_version, created_at, updated_at`
+`id, name, team, login_id, password_hash, role, status, password_state, failed_login_count, locked_at, auth_version, created_at, updated_at`
 
-- login_id unique
+- 이름·팀·로그인 ID는 필수다. 팀은 소속 표시 문자열이며 권한 데이터와 별개다.
+- login_id unique. 사용자 식별 및 사이트 권한 연결은 UUID를 사용한다.
 - role: ADMIN 또는 USER
 - status: ACTIVE 또는 DISABLED
 - 로그인 실패 5회 도달 시 failed_login_count를 기준으로 locked_at을 기록하고 인증을 차단
-- 관리자 잠금 해제 시 failed_login_count=0, locked_at=null
+- 관리자 비밀번호 초기화는 초기 비밀번호 해시 재생성, `RESET_REQUIRED`, failed_login_count=0, locked_at=null, auth_version 증가 및 감사 기록을 같은 트랜잭션에서 적용한다.
 - 성공 로그인 시 failed_login_count=0
+- password_state는 `ADMIN_REGISTERED`, `RESET_REQUIRED`, `NORMAL`이다. 일반 자격 증명으로 전환되면 `NORMAL`, `mustChangePassword`는 응답에서 이 상태로부터 계산한다.
 - 마지막 활성 ADMIN 보호
 - password_hash와 인증 입력값은 조회 DTO에 포함하지 않음
 
 ## 초기 관리자 데이터
 
-최초 배포 시 운영자가 승인한 이름·로그인 ID·일회성 초기 비밀번호를 런타임으로 받아 bootstrap에서 관리자 1건을 생성한다. 테스트에서는 별도의 테스트 계정을 사용한다. 동일 초기화의 재실행은 기존 계정의 역할·비밀번호를 덮어쓰지 않는다. 초기 관리자가 잠기면 승인된 운영 복구 명령으로 해당 ADMIN만 잠금 해제하고 감사한다. 초기 비밀번호는 해시화하여 저장하고 must_change_password=true로 설정한다. 원문 계정 정보는 Git, 문서, 애플리케이션 로그, 이미지에 기록하지 않는다.
+최초 배포 시 운영자가 승인한 이름·로그인 ID·일회성 초기 비밀번호를 런타임으로 받아 bootstrap에서 관리자 1건을 생성한다. 테스트에서는 별도의 테스트 계정을 사용한다. 동일 초기화의 재실행은 기존 계정의 역할·비밀번호를 덮어쓰지 않는다. 초기 관리자가 잠기면 승인된 운영 복구 명령으로 해당 ADMIN만 잠금 해제하고 감사한다. 초기 비밀번호는 해시화하여 저장하고 password_state를 `ADMIN_REGISTERED`로 설정한다. 최초 관리자 팀은 초기 설정값으로 받는다. 원문 계정 정보는 Git, 문서, 애플리케이션 로그, 이미지에 기록하지 않는다.
 
 ## platform
 
@@ -58,7 +60,7 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 | 플랫폼 | 사이트명, 승인된 URL 표시값, 비고, 삭제 상태 |
 | 계정 | 사이트 ID, 마스킹한 외부 로그인 ID, 삭제 상태, 변경 항목명 |
 | 사이트 권한 | 사이트 ID, 대상 사용자 ID, READ/WRITE 부여·변경·회수 |
-| 사용자 | 이름, 서비스 로그인 ID, 역할, 사용·잠금·비밀번호 변경 필요 상태 |
+| 사용자 | 이름, 팀, 서비스 로그인 ID, 역할, 사용·잠금·비밀번호 상태 |
 | 로그인과 접근 | 결과·사유 코드, 실패 횟수 및 잠금 전후, 복사 항목 또는 접속 목적지 도메인 |
 
 비밀번호·인증 해시·Secret payload 및 참조·토큰·세션 식별자는 이력에 남기지 않는다. 외부 계정 ID 원문과 URL 쿼리도 제외한다. 계정 비밀번호 변경은 필드 변경 사실만 기록한다. 기존 삭제 데이터 목록은 원본의 삭제 메타데이터를 조회한다.
@@ -72,3 +74,5 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 ## 관리자 사용 현황 집계
 
 활성 플랫폼 수와 활성 Credential 수는 삭제 상태를 기준으로 현재 원본에서 계산한다. 활성 일반 사용자 수는 ACTIVE 상태의 USER를 집계한다. 일별 추이는 선택 시간 범위의 관리자 감사 이벤트를 KST 날짜별로 집계한다. 복사 요청 수는 그중 복사 승인 이벤트만 집계한다. 삭제되거나 이름이 바뀐 대상의 과거 이벤트도 기간 집계에 포함한다. 일별 건수는 플랫폼·계정·공유 권한·로그인·사용자 유형으로 구분한다. 집계에는 Secret 조회가 필요하지 않다. 시각·이벤트 종류를 기준으로 조회 계획을 확인한다.
+
+관리자 등록 사용자의 초기 평문은 저장 시점에만 계산하고 기존 해시 저장 필드에 단방향 해시를 기록한다. 관리자가 사용자 기준 또는 사이트 기준으로 권한을 조회할 때 같은 `platform_permission` 행을 사용한다. 역방향 조회·후보 API는 사용자 ID와 사이트 ID를 조인하며 별도 권한 테이블을 만들지 않는다.

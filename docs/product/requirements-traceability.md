@@ -3,7 +3,7 @@
 | 요구사항 | 제품 문서 | 화면 | Phase | 검증 |
 |---|---|---|---|---|
 | 관리자 지정 사용자만 로그인 | prd, security | AUTH-01 | PH-AUTH-LOGIN | 정상·실패·비활성 로그인 |
-| 최초 로그인 비밀번호 변경 | prd | AUTH-02 | PH-AUTH-PASSWORD | PWD-FORCED |
+| 최초·초기화 비밀번호 변경 팝업 | DEC-AUTH-014, prd, api | AUTH-02 | PH-AUTH-PASSWORD | PWD-FORCED |
 | 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
@@ -24,6 +24,8 @@
 | 사용자 세로 목록과 계정 인라인 관리 | DEC-UX-005, DEC-CRD-003, ui-ux, api | PLT-01, PLT-03, PLT-04, CRD-01~03 | PH-PLATFORM, PH-CREDENTIAL | PLT-STACK, CRD-INLINE, INT-PLATFORM-DETAIL |
 | 플랫폼 전체 소프트 삭제 | DEC-PLT-003, api, database | PLT-04, PLT-05 | PH-PLATFORM | PLT-DELETE |
 | 플랫폼·계정·공유·로그인·사용자 감사 이력 | DEC-AUD-002, api, database, security | ADM-06, ADM-08, CRD-05, CRD-06 | PH-INTEGRATION | INT-AUDIT-HISTORY |
+| 사용자 등록과 초기화 | DEC-AUTH-014, api, database | ADM-02, ADM-04, AUTH-02 | PH-USER-MANAGEMENT, PH-AUTH-PASSWORD | USR-REGISTER, USR-RESET, PWD-FORCED |
+| 사용자 기준 플랫폼 연결 | DEC-UX-007, api, database | ADM-03, CRD-04 | PH-USER-MANAGEMENT, PH-PERMISSION | USR-PLATFORM, INT-USER-PLATFORM |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단

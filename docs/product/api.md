@@ -14,13 +14,13 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| POST /auth/login | `{loginId,password}` → `{user,role,mustChangePassword,csrfToken}`와 교체된 세션 쿠키. 일반 실패·비활성·잠금은 동일 401이다. 활성 계정의 연속 실패 5회에서 잠근다. |
-| GET /session | 인증 상태에서 `{user,role,mustChangePassword,csrfToken}`. 인증되지 않았거나 폐기된 세션은 401이다. |
-| POST /auth/password/change | 강제 변경 세션에서 `{newPassword,newPasswordConfirmation}`. 성공 시 해시 갱신, 강제 변경 해제, auth_version 증가, 감사와 세션 폐기 후 204. UI는 재로그인한다. |
-| POST /me/password | 일반 세션에서 `{currentPassword,newPassword,newPasswordConfirmation}`. 성공 시 같은 세션 폐기 규칙을 적용한다. |
+| POST /auth/login | `{loginId,password}` → `{user,role,passwordState,mustChangePassword,csrfToken}`와 교체된 세션 쿠키. 일반 실패·비활성·잠금은 동일 401이다. 활성 계정의 연속 실패 5회에서 잠근다. |
+| GET /session | 인증 상태에서 `{user,role,passwordState,mustChangePassword,csrfToken}`. 인증되지 않았거나 폐기된 세션은 401이다. |
+| POST /auth/password/change | 강제 변경 세션에서 `{newPassword,newPasswordConfirmation}`. 성공 시 해시 갱신, `passwordState:NORMAL`, auth_version 증가 및 감사 기록. 이전 세션을 모두 무효화하고 새 일반 세션의 쿠키와 `{user,role,passwordState,mustChangePassword,csrfToken}`을 200으로 반환한다. |
+| POST /me/password | 일반 세션에서 `{currentPassword,newPassword,newPasswordConfirmation}`. 성공 시 모든 세션을 폐기하고 204를 반환한다. 일반 변경 후에는 새 비밀번호로 로그인한다. |
 | POST /auth/logout | 현재 세션을 폐기하고 쿠키를 삭제한다. |
 
-강제 변경 세션은 `GET /session`, `POST /auth/password/change`, `POST /auth/logout`만 호출할 수 있다. 보호 요청에서 사용자 활성 상태와 auth_version을 확인한다. 관리자 초기화, 비활성화, 역할 변경은 대상 세션을 무효화한다. 로그인 실패 잠금은 신규 로그인을 차단한다. 비밀번호 변경·초기화의 성공·실패를 감사한다.
+강제 변경 세션은 `GET /session`, `POST /auth/password/change`, `POST /auth/logout`만 호출할 수 있다. 보호 요청에서 사용자 활성 상태와 auth_version을 확인한다. 관리자 초기화, 비활성화, 역할 변경은 대상 세션을 무효화한다. 로그인 실패 잠금은 신규 로그인을 차단한다. 비밀번호 변경·초기화의 성공·실패를 감사한다. `passwordState`가 `ADMIN_REGISTERED` 또는 `RESET_REQUIRED`이면 `mustChangePassword=true`다. 강제 변경은 초기 비밀번호와 같은 새 값을 거절한다. 새 일반 세션 발급에 실패하면 보호 세션 없이 로그인 화면으로 복귀한다.
 
 ## 사용자 관리
 
@@ -28,15 +28,19 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| GET /admin/users | `q,status,role,cursor,limit` → 사용자 목록 |
-| POST /admin/users | `{name,loginId,initialPassword,initialPasswordConfirmation,reauthPassword}` → USER로 생성. 다음 로그인에서 비밀번호 변경을 강제한다. |
-| PATCH /admin/users/{id} | `{name?,loginId?,reauthPassword}` → 사용자 요약 |
-| POST /admin/users/{id}/reset-password | `{initialPassword,initialPasswordConfirmation,reauthPassword}` → 204. 다음 로그인에서 변경을 강제한다. |
-| POST /admin/users/{id}/unlock | `{reauthPassword}` → 실패 횟수와 잠금 시각을 초기화한다. |
+| GET /admin/users | `q,status,role,cursor,limit` → 이름·팀·로그인 ID 검색 목록 |
+| POST /admin/users | `{name,team,loginId,reauthPassword}` → USER로 생성한 사용자 요약. 초기 비밀번호를 서버에서 생성하고 `ADMIN_REGISTERED`로 저장한다. |
+| GET /admin/users/{id} | 사용자 요약. |
+| PATCH /admin/users/{id} | `{name?,team?,loginId?,reauthPassword}` → 사용자 요약 |
+| POST /admin/users/{id}/reset-password | `{reauthPassword}` → 204. 운영 접미사 조회 또는 감사 저장에 실패하면 기존 상태를 유지한다. 현재 ID 기준 초기 비밀번호 해시를 다시 생성하고 `RESET_REQUIRED`로 전환한다. 실패 횟수·잠금을 초기화하고 이전 세션을 폐기한다. |
+| GET /admin/users/{id}/platforms | `q,cursor,limit` → 연결 중인 활성 플랫폼의 `{platformId,name,domain,permission}` 목록. |
+| GET /admin/users/{id}/platform-candidates | `q,cursor,limit` → 해당 활성 USER에게 연결되지 않은 활성 플랫폼의 `{platformId,name,domain}` 목록. 사이트명·도메인으로 검색한다. |
 | PUT /admin/users/{id}/role | `{role,reauthPassword}` → 사용자 요약 |
 | POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약. `DISABLED`는 관리자 화면의 ‘미사용’에 해당한다. 기존 세션을 폐기한다. |
 
-사용자 요약은 `id,name,loginId,role,status,locked,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지되고 새 담당자 권한은 별도 권한 API로 부여한다.
+사용자 요약은 `id,name,team,loginId,role,status,locked,passwordState,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 로그인 ID 변경은 기존 사용자 UUID와 사이트 권한을 유지한다. 초기 비밀번호 상태의 ID가 바뀌면 새 ID 기준 해시를 다시 생성하고 이전 세션을 폐기한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지되고 새 담당자 권한은 별도 권한 API로 부여한다.
+
+사용자 상세의 플랫폼 추가는 `POST /platforms/{id}/permissions`에 현재 사용자 ID를 전달한다. 변경·회수도 플랫폼 기준의 기존 권한 API를 재사용한다. 조회 방향은 달라도 같은 권한 레코드·중복 처리·감사 기록을 사용한다. 플랫폼 후보는 이미 연결된 플랫폼을 제외한 뒤 검색과 페이지를 적용한다.
 
 ## Platform과 Credential
 

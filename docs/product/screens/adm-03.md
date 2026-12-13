@@ -1,28 +1,22 @@
-# 사용자 수정
+# 사용자 상세·수정과 플랫폼 권한
 
-screen_id: ADM-03
-status: draft
-related_phase: PH-USER-MANAGEMENT
+screen_id: ADM-03  
+status: draft  
+related_phase: PH-USER-MANAGEMENT, PH-PERMISSION
 
-## 목적
+ADMIN은 사용자 목록의 행이나 우측 수정 버튼을 통해 `/admin/users/:id`를 연다. 한 화면에 아래 영역을 위에서 아래로 배치한다.
 
-ADMIN이 대상 사용자의 이름·로그인 ID 또는 역할을 수정한다.
+## 사용자 정보
 
-## 구성
+이름·팀·로그인 ID를 수정한다. 사용 상태·역할 및 비밀번호 상태를 확인할 수 있다. **비밀번호 초기화**는 [ADM-04](adm-04.md)를 연다. 사용자 정보 저장, 권한 변경, 초기화에는 기존 현재 비밀번호 확인 창을 사용한다.
 
-이름·로그인 ID 변경과 역할 변경은 별도 동작으로 제출한다. 각 동작은 본인 재인증을 요구하며 마지막 활성 ADMIN의 강등을 거절한다.
+## 연결한 플랫폼
 
-## 규칙
+현재 플랫폼 권한을 **사이트명 · 도메인 · READ/WRITE**로 표시한다. 사이트 링크는 같은 권한을 플랫폼 기준으로 보는 상세로 이동한다. 사이트와 사용자 권한은 사이트 상세와 동일한 레코드를 사용한다.
 
-Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요한 경우 본인 비밀번호를 확인한다. 외부 계정 비밀번호는 화면에 표시하지 않는다. 권한 회수와 세션 만료 시 입력값과 캐시를 폐기한다.
+- 테이블 상단 **플랫폼 추가**를 누르면 사이트명·도메인으로 검색할 수 있는 팝업을 연다. 사용자에게 연결된 플랫폼은 추가 후보에서 제외한다.
+- 검색 결과에서 사이트를 선택해 추가하면 서버가 READ를 부여한다. 성공 응답의 행을 바로 표시하고 연결 목록과 후보를 재조회한다.
+- 필요한 플랫폼의 행에서 **권한 변경**을 눌러 READ/WRITE를 선택하고 저장한다. 회수도 해당 행에서 실행한다.
+- 미사용 사용자의 기존 연결은 표시하며, 추가 권한 부여와 변경은 활성 상태가 된 뒤 허용한다.
 
-## 검증
-
-정상 흐름, 잘못된 입력, 권한 우회, 동시 변경, 비밀값의 DOM·로그·브라우저 저장소 유출이 없는지 검증한다.
-
-## 추적
-
-- Phase: PH-USER-MANAGEMENT
-- API: PATCH /admin/users/{id}, PUT /admin/users/{id}/role · [API 계약](../api.md)
-- Test: Phase의 test.md에 연결
-- Result: Phase의 result.md에 기록
+[API 계약](../api.md) · GET/PATCH /admin/users/{id}, GET /admin/users/{id}/platforms, GET /admin/users/{id}/platform-candidates. 추가·변경·회수는 공통 플랫폼 권한 API를 사용한다.

@@ -3,9 +3,10 @@
 | 화면 | 주요 행동 | API 영역 | 성공 결과 | 핵심 실패 |
 |---|---|---|---|---|
 | AUTH-01 | 로그인 | auth/login, session | 역할별 첫 화면 또는 AUTH-02 이동 | 일반 인증 실패 |
-| AUTH-02 | 비밀번호 변경 | auth/password | 세션 폐기 후 재로그인 | 정책·불일치 |
+| AUTH-02 | 강제 변경 팝업 | auth/password | 이전 세션 폐기·새 세션으로 메인 진입 | 정책·불일치 |
 | USR-02 | 일반 변경 | me/password | 모든 세션 폐기 | 현재 비밀번호 오류 |
-| ADM-02 | 사용자 등록 | admin/users | must_change_password 사용자 생성 | 중복 login_id |
+| ADM-02 | 사용자 등록 | admin/users | 이름·팀·ID로 초기 자격 증명 자동 생성 | 중복 login_id |
+| ADM-03 | 사용자 기준 플랫폼 추가·변경 | admin/users/{id}/platforms, platforms/{id}/permissions | 기본 READ 추가 및 연결 목록 재조회 | 중복·미사용 대상 |
 | ADM-04 | 초기화 | admin/users/{id}/reset-password | 대상 세션 폐기 | 관리자 재인증 실패 |
 | PLT-02 | 플랫폼 등록 | platforms | 중복 안내 확인 후 신규 생성 | 중복 확인 필요 |
 | PLT-01 | 사이트 이름·도메인 검색 | platforms | 플랫폼 선택 후 계정 목록 | 결과 없음·세션 만료 |

@@ -1,4 +1,4 @@
-# 사용자 사용 상태·잠금 해제
+# 사용자 사용 상태와 잠금
 
 screen_id: ADM-05
 status: draft
@@ -10,8 +10,8 @@ related_phase: PH-USER-MANAGEMENT, PH-AUTH-LOGIN
 
 ## 화면 동작
 
-- 잠긴 사용자는 잠금 상태와 잠금 해제 버튼을 표시한다.
-- 관리자가 본인 재인증 후 잠금을 해제할 수 있다.
+- 잠긴 사용자는 잠금 상태를 표시하고 [비밀번호 초기화](adm-04.md)로 연결한다.
+- 관리자가 초기화하면 실패 횟수와 잠금이 해제되며, 다음 로그인에서 비밀번호 변경이 필요하다.
 - 사용자 상태를 **사용** 또는 **미사용**으로 바꾼다. 미사용 처리 즉시 로그인과 기존 세션을 차단한다.
 - 새 담당자 지정 전에도 미사용 처리할 수 있다. 기존 플랫폼과 계정은 전체 플랫폼에서 열어 새 담당자의 관리 권한을 설정한다.
 - 마지막 활성 ADMIN의 비활성화·강등은 허용하지 않는다.
@@ -22,4 +22,4 @@ ADMIN만 접근할 수 있다. 잠금 해제·상태 변경 성공과 실패를 
 
 ## API 연결
 
-POST /admin/users/{id}/status, POST /admin/users/{id}/unlock · [API 계약](../api.md)
+POST /admin/users/{id}/status, POST /admin/users/{id}/reset-password · [API 계약](../api.md)

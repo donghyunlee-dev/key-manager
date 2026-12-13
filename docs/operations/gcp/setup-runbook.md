@@ -119,11 +119,11 @@ Docker volume으로 PostgreSQL 데이터를 보존한다.
 
 ## Secret Manager
 
-운영 설정 Secret ID는 `km-prod-db-password`, Credential ID는 `km-prod-credential-<uuid>` 형식을 사용한다. 개발용은 별도 DB·런타임 계정과 `km-dev-` 접두사를 사용한다. 저장 경로는 Cloud 리소스 이름으로 조합하고 Secret ID 자체에는 슬래시를 사용하지 않는다.
+운영 설정 Secret ID는 `km-prod-db-password`와 초기 비밀번호 접미사를 위한 `km-prod-initial-password-suffix`, Credential ID는 `km-prod-credential-<uuid>` 형식을 사용한다. 개발용은 별도 DB·런타임 계정과 `km-dev-` 접두사를 사용한다. 저장 경로는 Cloud 리소스 이름으로 조합하고 Secret ID 자체에는 슬래시를 사용하지 않는다.
 
 | 작업 | 주체 | 권한 범위 |
 |---|---|---|
-| 기동에 필요한 DB 설정 읽기 | VM 런타임 | 해당 설정 Secret의 `secretmanager.versions.access` |
+| 기동·사용자 초기화에 필요한 운영 설정 읽기 | VM 런타임 | DB와 초기 비밀번호 접미사 설정 Secret의 `secretmanager.versions.access` |
 | Credential Secret 생성 | VM 런타임 | 프로젝트의 `secretmanager.secrets.create`만 포함한 커스텀 역할. 생성 권한은 새 Secret의 상위 프로젝트에 적용되므로 접두사 조건으로 대체할 수 없다. |
 | Credential 버전 추가·조회·조정 메타데이터 | VM 런타임 | 해당 환경 Credential 리소스만 대상으로 `secretmanager.versions.add`, `secretmanager.versions.access`, `secretmanager.versions.get`, `secretmanager.versions.list` |
 | 보존 기간이 지난 버전 정리 | 지정 운영 주체 | 승인된 대상에 한해 버전 비활성화·폐기 권한 |

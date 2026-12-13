@@ -14,6 +14,7 @@
 | 운영 도메인 | 입력 필요 | HTTPS 인증서에 사용 |
 | DB 이름 | keymanager | 기본 postgres DB 사용 금지 |
 | DB 사용자 | keymanager-app | postgres 관리자와 분리 |
+| 사용자 초기 비밀번호 접미사 | 비공개 설정 | 사용자 등록·초기화에서 서버만 조회하는 운영 비밀값 |
 | 런타임 서비스 계정 | key-manager-runtime | Secret Manager 접근 |
 | 운영 진입 경로 | 승인 필요 | 네트워크 도달 범위, DNS, TLS |
 | 운영 RPO·RTO | 승인 필요 | 허용 손실과 서비스 복귀 시간 |

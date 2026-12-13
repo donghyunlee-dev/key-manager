@@ -2,7 +2,7 @@
 
 ## 사용자와 세션
 
-User는 UUID, 이름, 고유 로그인 ID, 비밀번호 해시, USER 또는 ADMIN 역할, ACTIVE 또는 DISABLED 상태, 로그인 실패 수·잠금 시각, must_change_password와 auth_version을 가진다. 비활성 사용자의 로그인·보호 요청을 거부한다. 잠금·해제와 세션 무효화는 [API 계약](api.md)을 따른다.
+User는 UUID, 이름, 팀, 고유 로그인 ID, 비밀번호 해시, USER 또는 ADMIN 역할, ACTIVE 또는 DISABLED 상태, 로그인 실패 수·잠금 시각, password_state와 auth_version을 가진다. 비활성 사용자의 로그인·보호 요청을 거부한다. 관리자가 등록하면 `ADMIN_REGISTERED`, 초기화하면 `RESET_REQUIRED`, 개인 비밀번호 설정을 완료하면 `NORMAL`로 전환한다. 초기화는 로그인 잠금과 실패 횟수도 해제한다. 본인 권한 연결과 사용자 UUID는 로그인 ID나 팀을 바꿔도 유지한다. [API 계약](api.md)
 
 ## Platform과 Credential
 
