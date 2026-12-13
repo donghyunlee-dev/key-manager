@@ -11,9 +11,13 @@
 | DEC-AUTH-011 | 플랫폼 관리 권한 승계 | 플랫폼 생성자가 비활성화되면 관리자가 다른 활성 사용자에게 플랫폼 관리 권한 부여 | 확정 | Credential 권한과 별도 관리 |
 | DEC-AUTH-012 | 과거 이력과 복구 | 복구 기능은 제공하지 않고 변경·삭제 이력은 관리자 전용 조회 용도로만 사용 | 확정 | 과거 상태 자동 복원 없음 |
 | DEC-AUTH-013 | 일반 사용자 업무 | 플랫폼 조회·등록, 계정 추가, 계정 복사 기능 사용 | 확정 | 과거 이력·과거 계정 정보는 관리자 전용 |
-| DEC-OPS-001 | GCP 운영 구성 | 개발·운영을 하나의 GCP 프로젝트와 서비스로 구성하고 개발 완료 후 같은 운영 서비스에 배포 | 확정 | 환경 분리 프로젝트 없음 |
-| DEC-OPS-002 | Secret Manager 구성 | 동일 GCP 운영 프로젝트의 Secret Manager를 사용하고 runtime 계정만 접근 | 확정 | Secret 이름·IAM 권한 분리 |
-| DEC-OPS-003 | GCP 작업 승인자 | 운영 관리자 1명과 승인 검토자 1명을 두며 두 사람에게 배포·GCP 서비스 접근 동일 권한 부여 | 확정 | 애플리케이션 ADMIN과 GCP 운영 권한은 별도 |
+| DEC-OPS-001 | GCP 운영 구성 | 개발·운영을 하나의 GCP 프로젝트로 구성 | 확정 | 프로젝트 분리 없음 |
+| DEC-OPS-002 | 운영 배포 환경 | Compute Engine VM 1대에서 Nginx, React 정적 파일, Spring Boot, PostgreSQL을 Docker Compose로 운영 | 확정 | Cloud Run·Cloud SQL 초기 도입 제외 |
+| DEC-OPS-003 | Secret Manager 구성 | 동일 GCP 프로젝트의 Secret Manager를 사용하고 VM runtime 서비스 계정만 접근 | 확정 | Secret 원문은 VM·Git에 저장하지 않음 |
+| DEC-OPS-004 | GCP 작업 승인자 | 운영 관리자 1명과 승인 검토자 1명에게 동일한 배포·GCP 접근 권한 부여 | 확정 | 애플리케이션 ADMIN과 GCP 권한은 별도 |
+| DEC-AUTH-002 | 최초 로그인 | must_change_password가 true이면 비밀번호 변경만 허용 | 확정 | 세션 정책·라우팅 필요 |
+| DEC-AUTH-003 | 비밀번호 정책 | 8자리 이상, 문자·숫자·특수문자 포함 | 확정 | Backend와 Frontend 동일 검증 |
+| DEC-AUTH-004 | 비밀번호 감사 | 성공·실패 변경 시도를 모두 감사 | 확정 | audit_log 이벤트 규격 필요 |
 | DEC-AUD-001 | 감사 이벤트 보존 기간 | 현재 제품 범위에서는 보존 기간 정책을 고려하지 않음 | 제외 | 감사 이벤트 기록 자체는 유지 |
 | DEC-UI-001 | UI 기술 | Tailwind CSS와 로컬 공통 컴포넌트 | 확정 | Windsoft UI 제거 |
 | DEC-PLT-002 | 플랫폼 중복 URL | 동일 URL 등록 허용, 기존 URL이면 알럿 후 확인 시 저장 | 확정 | 자동 생성 ID로 식별 |
