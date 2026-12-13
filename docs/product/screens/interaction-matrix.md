@@ -12,7 +12,8 @@
 | PLT-03 USER | 사이트 열기·아이디 복사·비밀번호 복사 | credentials launch/copy | 외부 폼의 각 필드에 직접 붙여넣기 | 새 탭·클립보드 실패, 권한 회수 |
 | PLT-03 ADMIN | 전체 계정 관리 | platforms, credentials | 관리 메타데이터와 수정·삭제·권한 진입 | 역할 불일치·동시 변경 |
 | CRD-02 | 수정 | credentials | exact version 갱신 | 412·Secret 실패 |
-| CRD-04 | ADMIN 권한 설정 | permissions | 권한 변경·감사 | 마지막 WRITE 보호 |
+| ADM-05 | 미사용 처리 | admin/users/{id}/status | 기존 세션 폐기 | 마지막 활성 ADMIN 보호 |
+| CRD-04 | ADMIN 권한 설정 | permissions | 새 담당자 WRITE 부여·감사 | 미사용 대상 선택 |
 | ADM-06 | 사용자 감사 조회 | admin/audit | 기간·작업자·대상·행동·결과 필터 | ADMIN 외 접근 |
 | ADM-08 | 삭제·변경 이력 조회 | admin/*/{id}/history | 허용된 과거 상태 표시 | ADMIN 외 접근 |
 

@@ -43,7 +43,7 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 `credential_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-활성 WRITE 계산에는 revoked_at이 null이고 대상이 활성 USER인 권한만 포함한다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 활성 Credential의 마지막 활성 WRITE를 잃게 만드는 회수·강등·사용자 비활성화·ADMIN 승격을 직렬화하여 차단한다.
+유효 권한은 revoked_at이 null이고 대상이 활성 USER인 행이다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 미사용 처리 시 기존 권한 행과 Credential은 유지하고 미사용 사용자의 권한은 계산에서 제외한다. 활성 WRITE 담당자가 없어도 ADMIN이 새 담당자를 지정할 수 있다.
 
 ## credential_history
 
@@ -67,4 +67,4 @@ append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한�
 
 `write_operation`은 호출자·작업 유형 및 대상·idempotency_key의 고유 조합, 작업 상태, 관련 공개 응답 메타데이터, 예상 DB 버전, Secret 리소스·관측한 버전 번호, 요청 ID와 타임스탬프를 저장한다. 초기화 시 발급한 Credential ID는 재사용한다. 비밀번호·원문 요청 본문은 저장하지 않는다. 한 Credential에서 미확정 Secret 쓰기는 하나만 처리한다.
 
-익명 로그인 실패 감사의 actor_user_id는 null을 허용한다. 결과·요청 ID·이벤트 종류로 추적하며 제출된 인증 정보를 저장하지 않는다. 권한·사용자 상태 변경과 마지막 ADMIN/WRITE 보호는 같은 트랜잭션에서 확인하고 적용한다.
+익명 로그인 실패 감사의 actor_user_id는 null을 허용한다. 결과·요청 ID·이벤트 종류로 추적하며 제출된 인증 정보를 저장하지 않는다. 사용자 상태 변경과 마지막 활성 ADMIN 보호는 같은 트랜잭션에서 확인하고 적용한다.

@@ -4,7 +4,7 @@ phase_id: PH-INTEGRATION
 
 ## 필수 시나리오
 
-- **INT-E2E** · 초기 관리자 → 강제 변경 → 신규 사용자 등록 → USER의 Credential 등록 → ADMIN의 권한 부여 → 허용된 USER의 복사 → ADMIN 회수 후 접근 차단까지 확인한다.
+- **INT-E2E** · 초기 관리자 → 강제 변경 → 신규 사용자 등록 → USER의 Credential 등록 → ADMIN의 권한 부여 → 허용된 USER의 복사 → ADMIN 권한 회수 후 접근 차단까지 확인한다. 별도 시나리오에서는 담당자 미사용 처리 후 새 담당자에게 권한을 부여한다.
 - **INT-DEPLOY** · 승인 SHA를 기준으로 Gradle 테스트, 프런트 잠금 파일 설치·빌드, Compose, Flyway, HTTPS 스모크 테스트를 새 환경에서 실행한다.
 - **INT-RECOVERY** · 이전 이미지 호환 여부를 판단하고, 별도 VM으로 승인한 DB 지점을 복구하여 Secret 버전 참조·복사·감사와 합의한 RPO/RTO를 확인한다.
 

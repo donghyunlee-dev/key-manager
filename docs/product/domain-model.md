@@ -26,7 +26,7 @@ Credential은 Platform 소속 외부 업무 계정이다. DB에는 별칭·로�
 | Credential READ/WRITE 목록·부여·회수 | ADMIN |
 | 전체 감사·삭제 목록·과거 값·리소스 이력 | ADMIN |
 
-Platform MANAGE와 Credential 권한은 독립적이다. MANAGE는 Credential 비밀 접근이나 공유 권한을 암묵적으로 부여하지 않는다. ADMIN은 전역 역할이고 개별 Credential 권한 행에는 READ/WRITE만 저장한다. Credential ACL 부여 대상과 마지막 유효 WRITE 담당자는 ACTIVE 상태의 USER다. 마지막 담당자의 WRITE 회수·READ 전환·비활성화·ADMIN 승격은 다른 활성 USER에게 WRITE를 이전한 뒤 수행한다. 관리자 비활성화·강등 시 마지막 활성 ADMIN도 보호한다. DB는 여러 동시 요청에서도 이 규칙을 보존한다.
+Platform MANAGE와 Credential 권한은 독립적이다. MANAGE는 Credential 비밀 접근이나 공유 권한을 암묵적으로 부여하지 않는다. ADMIN은 전역 역할이고 개별 Credential 권한 행에는 READ/WRITE만 저장한다. Credential ACL 부여 대상은 ACTIVE 상태의 USER다. ADMIN은 후임 지정 여부에 관계없이 사용자를 미사용(DISABLED) 처리할 수 있다. 해당 사용자의 권한은 이후 요청에서 효력을 잃고 Platform과 Credential은 유지된다. 담당자가 비어 있는 동안에는 ADMIN이 관리할 수 있고 새 활성 사용자에게 MANAGE 또는 WRITE를 부여할 수 있다. 마지막 활성 ADMIN의 비활성화·강등은 거절한다.
 
 ## 감사와 이력
 

@@ -34,9 +34,9 @@
 | POST /admin/users/{id}/reset-password | `{initialPassword,initialPasswordConfirmation,reauthPassword}` → 204. 다음 로그인에서 변경을 강제한다. |
 | POST /admin/users/{id}/unlock | `{reauthPassword}` → 실패 횟수와 잠금 시각을 초기화한다. |
 | PUT /admin/users/{id}/role | `{role,reauthPassword}` → 사용자 요약 |
-| POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약 |
+| POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약. `DISABLED`는 관리자 화면의 ‘미사용’에 해당한다. 기존 세션을 폐기한다. |
 
-사용자 요약은 `id,name,loginId,role,status,locked,mustChangePassword`를 포함하며 비밀번호 관련 값은 제외한다.
+사용자 요약은 `id,name,loginId,role,status,locked,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지되고 새 담당자 권한은 별도 권한 API로 부여한다.
 
 ## Platform과 Credential
 

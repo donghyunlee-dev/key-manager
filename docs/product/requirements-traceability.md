@@ -7,16 +7,17 @@
 | 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
-| 관리자 READ/WRITE 설정 | DEC-UX-002, domain-model, api | CRD-04 | PH-PERMISSION | PERM-ROLE-SPLIT, PERM-LAST-WRITE |
+| 관리자 READ/WRITE 설정 | DEC-UX-002, domain-model, api | CRD-04 | PH-PERMISSION | PERM-ROLE-SPLIT, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
 | 검색·복사 | api, ui-ux | SRC-01, PLT-03 | PH-SEARCH-COPY | 권한 필터·감사 |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
-| Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-LAST-WRITE |
+| Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-OFFBOARD |
 | Secret 부분 실패 조정 | DEC-CRD-001, architecture, database | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-REF, CRD-RETRY |
 | 서버 승인과 클립보드 완료 | DEC-CRD-002, api, ui-ux | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-AUDIT, COPY-CLIPBOARD |
 | 초기 관리자와 세션 수명주기 | DEC-AUTH-007, DEC-AUTH-008, DEC-AUTH-010 | AUTH-01, AUTH-02, ADM-05 | PH-AUTH-LOGIN, PH-AUTH-PASSWORD | AUTH-BOOTSTRAP, AUTH-LOCK, AUTH-SESSION |
 | 사용자와 관리자 화면 분리 | DEC-UX-002, ui-ux, api | AUTH-01, PLT-01, PLT-03, ADM-01, ADM-06 | PH-FRONTEND-SHELL, PH-INTEGRATION | UI-ROLE-SPLIT, INT-ROLE-SPLIT |
 | 외부 로그인 수동 붙여넣기 | DEC-UX-002, ui-ux, api | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-EXTERNAL-FORM |
+| 사용자 미사용 처리와 새 담당자 지정 | DEC-ACL-002, api, domain-model | ADM-05, PLT-03, CRD-04 | PH-USER-MANAGEMENT, PH-PERMISSION | USR-DISABLE, PERM-OFFBOARD |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단
