@@ -55,6 +55,8 @@
 
 ## Platform·Credential
 
+일반 사용자는 플랫폼 목록 조회·등록과 Credential 추가·복사 기능을 사용한다. 수정·삭제·플랫폼 관리 권한 부여는 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다.
+
 - GET /platforms
 - POST /platforms
 - GET /platforms/{id}
@@ -73,19 +75,23 @@
 - POST /credentials/{id}/copy
 - POST /credentials/{id}/launch
 
-Platform 생성 시 동일 URL이 있어도 서버는 저장을 차단하지 않는다. 기존 URL이 있으면 중복 여부를 응답에 포함하고, frontend는 사용자 확인 알럿을 표시한다. 사용자가 확인하면 저장 요청을 완료한다. Platform 식별자는 자동 생성 ID를 사용한다. Platform 수정·삭제·Credential 관리 요청은 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
+Platform 생성 시 동일 URL이 있어도 서버는 저장을 차단하지 않는다. 기존 URL이 있으면 중복 여부를 응답에 포함하고, frontend는 사용자 확인 알럿을 표시한다. 사용자가 확인하면 저장 요청을 완료한다. Platform 식별자는 자동 생성 ID를 사용한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
 
-## Permission·History·Audit
+## 관리자 이력·감사
+
+- GET /admin/audit
+- GET /admin/deleted
+- GET /admin/users/{id}/history
+- GET /admin/credentials/{id}/history
+- GET /admin/platforms/{id}/history
+
+이력 API는 ADMIN만 접근하며, 과거 변경 내용과 변경자·변경 시각을 조회하는 용도다. 복구 API는 제공하지 않는다.
+
+## Permission
 
 - GET /credentials/{id}/permissions
 - PUT /credentials/{id}/permissions/{userId}
 - POST /credentials/{id}/permissions/{userId}/revoke
-- GET /credentials/{id}/history
-- GET /credentials/{id}/activity
-- GET /activity
-- GET /admin/audit
-- GET /admin/deleted
-- POST /admin/deleted/{type}/{id}/restore
 
 ## 상태 코드
 
