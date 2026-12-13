@@ -19,3 +19,5 @@ phase_id: PH-PERMISSION
 ## 설계 규칙
 
 SOLID, Clean Architecture, Package by Feature를 적용한다. Controller나 React Page에 업무 규칙을 직접 넣지 않는다.
+
+사이트 상세의 사용자 권한과 ADM-03 하단의 플랫폼 권한을 같은 API로 연결하고, 양쪽 목록에서 READ 추가·변경·회수가 일치하는지 확인한다.

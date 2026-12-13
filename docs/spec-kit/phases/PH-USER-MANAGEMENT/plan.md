@@ -19,3 +19,5 @@ phase_id: PH-USER-MANAGEMENT
 ## 설계 규칙
 
 SOLID, Clean Architecture, Package by Feature를 적용한다. Controller나 React Page에 업무 규칙을 직접 넣지 않는다.
+
+이 Phase에서 ADM-03의 사용자 정보 수정과 비밀번호 초기화를 완료한다. 같은 화면 하단의 플랫폼 목록·추가·권한 변경은 플랫폼이 준비된 뒤 PH-PERMISSION에서 연결하고 검증한다.

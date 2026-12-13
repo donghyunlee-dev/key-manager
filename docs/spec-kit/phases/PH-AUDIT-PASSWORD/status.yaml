@@ -8,6 +8,7 @@ completed_at: null
 updated_at: 2026-12-13
 depends_on:
   - PH-AUTH-PASSWORD
+  - PH-USER-MANAGEMENT
 related_screens:
   - USR-02, ADM-04
 deliverable: 성공·실패 감사 이벤트

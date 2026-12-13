@@ -9,9 +9,9 @@ status: draft
 
 ## 범위
 
-- 관련 화면: CRD-04
+- 관련 화면: PLT-04, CRD-04, ADM-03
 - 선행 Phase: PH-PLATFORM
-- 산출물: 미등록 사용자 후보, 기본 READ 추가·기존 권한 변경, 사이트 단위 인가
+- 산출물: 미등록 사용자 후보, 기본 READ 추가·기존 권한 변경, 사이트 단위 인가, 사용자 상세의 플랫폼 권한 연결
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 

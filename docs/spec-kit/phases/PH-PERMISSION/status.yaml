@@ -9,8 +9,8 @@ updated_at: 2026-12-13
 depends_on:
   - PH-PLATFORM
 related_screens:
-  - CRD-04
-deliverable: 미등록 사용자 후보·기본 READ 추가·권한 변경
+  - PLT-04, CRD-04, ADM-03
+deliverable: 미등록 사용자 후보·기본 READ 추가·권한 변경, 사용자 상세의 플랫폼 권한 연결
 verification:
   status: not_started
   last_run_at: null

@@ -10,7 +10,7 @@ status: draft
 ## 범위
 
 - 관련 화면: USR-02, ADM-04
-- 선행 Phase: PH-AUTH-PASSWORD
+- 선행 Phase: PH-AUTH-PASSWORD, PH-USER-MANAGEMENT
 - 산출물: 성공·실패 감사 이벤트
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
