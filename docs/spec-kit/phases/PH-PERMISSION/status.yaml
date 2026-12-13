@@ -1,0 +1,21 @@
+phase_id: PH-PERMISSION
+title: READ/WRITE 공유
+status: planned
+review_status: pending
+owner: null
+started_at: null
+completed_at: null
+updated_at: 2026-12-13
+depends_on:
+  - PH-CREDENTIAL
+related_screens:
+  - CRD-04
+deliverable: 권한 부여·회수·경합 보호
+verification:
+  status: not_started
+  last_run_at: null
+  result: null
+handoff:
+  last_agent: null
+  last_result: null
+  next_action: 문서 검토 후 ready 전환

@@ -1,12 +1,34 @@
 # 개발 운영 지침
 
-- 제품 기준 문서는 `docs/product`에 둔다.
-- 하나의 검증 가능한 업무는 `docs/spec-kit/phases/<PHASE-ID>` 한 폴더로 관리한다.
-- 각 Phase는 `status.yaml`, `spec.md`, `plan.md`, `task.md`, `test.md`, `result.md`를 가진다.
-- 작업 시작 전 모든 업무 문서를 읽고 status를 `in_progress`로 갱신한다.
-- 테스트와 result 기록 없이 `completed`로 전환하지 않는다.
-- 확정되지 않은 정책은 임의 구현하지 않고 `blocked`로 기록한다.
-- Java 25, Gradle, Spring Boot, React JavaScript, Vite, Tailwind CSS를 사용한다.
-- `@windsoft/ui`는 사용하지 않는다.
-- SOLID, Clean Architecture, Package by Feature, TDD를 적용한다.
-- 비밀번호와 Secret은 코드·로그·문서·브라우저 저장소에 기록하지 않는다.
+## 적용 순서
+
+- `docs/product/`를 제품 요구사항과 설계의 기준으로 사용한다.
+- `docs/spec-kit/phases/<PHASE-ID>/`를 하나의 검증 가능한 업무 단위로 사용한다.
+- 구현 전에는 Phase의 spec, plan, task, test를 검토하고 상태를 ready로 전환한다.
+- 구현 시작 시 status.yaml을 in_progress로 바꾸고 owner, started_at, next_action을 기록한다.
+- 테스트와 result.md 기록 없이는 completed로 전환하지 않는다.
+- 확정되지 않은 정책은 docs/product/open-decisions.md에 등록하고 임의 구현하지 않는다.
+
+## 기술 기준
+
+- Backend: Java 25, Gradle, Spring Boot
+- Frontend: React JavaScript, Vite
+- UI: Tailwind CSS와 로컬 공통 컴포넌트
+- UI 라이브러리: @windsoft/ui 사용 금지
+- Database: PostgreSQL, Flyway
+- 설계: SOLID, Clean Architecture, Package by Feature
+- 개발: TDD, 명시적인 계약, 최소한의 추상화
+
+## 보안 규칙
+
+- 비밀번호, Secret, 토큰, 해시를 코드·로그·문서·테스트 fixture에 기록하지 않는다.
+- 관리자 초기 계정의 실제 값은 저장소에 넣지 않는다.
+- 민감 응답은 no-store로 처리한다.
+- 외부 비밀번호는 애플리케이션 화면에 표시하지 않고 필요한 복사 동작으로만 전달한다.
+- 권한 검증은 UI가 아니라 Backend에서 수행한다.
+
+## 작업 기록
+
+작업 시작·중단·검증·완료 시 status.yaml과 result.md를 함께 갱신한다.
+중단 시 blocked_by와 next_action을 남긴다.
+완료 시 변경 파일, 실행 명령, 실제 결과, 잔여 이슈를 기록한다.

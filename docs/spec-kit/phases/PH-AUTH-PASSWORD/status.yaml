@@ -1,17 +1,18 @@
 phase_id: PH-AUTH-PASSWORD
 title: 최초·초기화 비밀번호 변경
 status: planned
+review_status: pending
 owner: null
 started_at: null
 completed_at: null
-updated_at: 2026-12-12
-depends_on: []
-blocked_by: []
+updated_at: 2026-12-13
+depends_on:
+  - PH-AUTH-LOGIN
 related_screens:
   - AUTH-02
+deliverable: 비밀번호 정책, 변경 API, 세션 폐기
 verification:
   status: not_started
-  criterion: 변경 강제·정책 검증·세션 폐기
   last_run_at: null
   result: null
 handoff:

@@ -1,11 +1,47 @@
 # 데이터베이스 설계
 
-PostgreSQL, `vault` schema, UUID, UTC timestamptz, snake_case, Flyway를 사용한다. 물리 삭제 cascade는 사용하지 않는다.
+## 공통
 
-## MVP 테이블
+PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사용한다. 물리 삭제 cascade를 금지한다.
 
-users, platform, credential, credential_user_permission, credential_history, audit_log
+## users
 
-users는 password_hash, must_change_password, auth_version을 가진다. 감사 로그에는 actor, target, action, outcome, request_id, created_at을 저장하며 비밀번호 원문·해시·재인증 값은 저장하지 않는다.
+`id, name, login_id, password_hash, role, status, must_change_password, auth_version, created_at, updated_at`
 
-Credential에는 Secret Manager의 secret_id와 정확한 secret_version만 저장하고 latest는 사용하지 않는다.
+- login_id unique
+- role: ADMIN 또는 USER
+- status: ACTIVE 또는 DISABLED
+- 마지막 활성 ADMIN 보호
+- password_hash와 인증 입력값은 조회 DTO에 포함하지 않음
+
+## platform
+
+`id, name, url, description, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
+
+활성 Platform만 일반 목록에 노출한다. 활성 Credential이 있으면 삭제를 거부한다.
+
+## credential
+
+`id, platform_id, name, login_url_override, secret_id, secret_version, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
+
+활성 별칭은 Platform 내에서 유일하게 한다. secret_id는 unique, secret_version은 양수다.
+
+## credential_user_permission
+
+`credential_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
+
+활성 권한은 revoked_at이 null인 행이다. 마지막 활성 WRITE 회수는 보호한다.
+
+## credential_history
+
+변경 필드와 메타데이터만 JSONB로 보존한다. 비밀번호와 Secret payload는 저장하지 않는다. `credential_id, version` unique.
+
+## audit_log
+
+`id, actor_user_id, target_user_id, platform_id, credential_id, action, outcome, reason_code, changed_fields, request_id, version, created_at`
+
+append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다.
+
+## 인덱스
+
+활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version, 활성 별칭 partial unique index를 생성한다.

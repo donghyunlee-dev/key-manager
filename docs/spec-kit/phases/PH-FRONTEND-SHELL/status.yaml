@@ -1,0 +1,21 @@
+phase_id: PH-FRONTEND-SHELL
+title: React Shell과 Tailwind
+status: planned
+review_status: pending
+owner: null
+started_at: null
+completed_at: null
+updated_at: 2026-12-13
+depends_on:
+  - PH-AUTH-LOGIN
+related_screens:
+  - AUTH-01, PLT-01, USR-01, SYS-01, SYS-02
+deliverable: 라우팅, 세션 상태, 공통 UI
+verification:
+  status: not_started
+  last_run_at: null
+  result: null
+handoff:
+  last_agent: null
+  last_result: null
+  next_action: 문서 검토 후 ready 전환

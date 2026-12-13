@@ -1,0 +1,21 @@
+phase_id: PH-USER-MANAGEMENT
+title: 사용자 관리와 초기 데이터
+status: planned
+review_status: pending
+owner: null
+started_at: null
+completed_at: null
+updated_at: 2026-12-13
+depends_on:
+  - PH-AUTH-LOGIN
+related_screens:
+  - USR-01, ADM-01, ADM-02, ADM-03, ADM-04, ADM-05, ADM-06, ADM-07, ADM-08
+deliverable: 사용자 CRUD, bootstrap, 관리자 보호
+verification:
+  status: not_started
+  last_run_at: null
+  result: null
+handoff:
+  last_agent: null
+  last_result: null
+  next_action: 문서 검토 후 ready 전환

@@ -1,5 +1,31 @@
-# 화면 기획 기준
+# 화면 설계 기준
 
-Desktop Web, Light Content + Dark Navigation을 사용한다. 업무 데이터 중심의 밀도 높은 목록을 제공한다. Gradient, Glassmorphism, 장식용 카드와 불필요한 Badge는 사용하지 않는다.
+## 공통 레이아웃
 
-Tailwind CSS와 로컬 공통 컴포넌트를 사용한다. 아이콘 버튼에는 Tooltip, 접근 가능한 이름, 키보드 조작을 제공한다. 화면별 설계는 화면 ID 문서와 연결한다.
+Desktop Web을 우선한다. 1440×900과 1280×720에서 주요 사용 흐름을 확인한다. 상단 Header, 좌측 Navigation Rail, 콘텐츠 영역을 사용한다.
+
+## 공통 상태
+
+- loading: 해당 영역의 기존 데이터 유지와 작은 진행 표시
+- empty: 짧은 안내와 허용된 다음 행동
+- error: 내부 상세 없이 요청 ID와 재시도
+- unauthorized: 로그인 화면 이동, 민감 입력 폐기
+- conflict: 최신 데이터 확인 후 수동 재시도
+- saving: 중복 제출 차단, 입력 유지
+- success: 짧은 Toast와 목록 갱신
+
+## 민감 입력
+
+기존 외부 비밀번호는 표시·초기값 주입·마스킹 값 저장을 하지 않는다. 신규 입력값만 일시적으로 관리하고 저장·취소·오류 시 폐기한다.
+
+## 공통 접근성
+
+모든 아이콘은 accessible name과 Tooltip을 가진다. Tab 순서, focus ring, Enter 제출, Escape 닫기, 오류 필드 연결을 제공한다.
+
+## 권한별 표시
+
+READ는 조회·복사·접속만, WRITE는 수정·삭제·공유·이력까지, ADMIN은 전체 관리 기능을 표시한다. 숨김은 보조 수단이며 API가 최종 권한을 검증한다.
+
+## 화면 문서 확장 규칙
+
+각 화면 문서는 목적, actor, 진입 조건, 데이터, 행동, API, 상태, 오류, 보안, 검증, 관련 Phase를 가진다.
