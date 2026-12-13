@@ -1,42 +1,37 @@
-# GCP 설정값 입력표
+# GCP VM 설정값 입력표
 
-## 사용자가 먼저 정할 값
+## 사용자가 정할 값
 
-| 항목 | 값 | 설명 |
+| 항목 | 권장값 | 설명 |
 |---|---|---|
-| GCP 프로젝트 이름 | 입력 필요 | Console 표시 이름 |
-| GCP 프로젝트 ID | 입력 필요 | 전역 고유 ID, 생성 후 변경 불가 |
-| 결제 계정 | 입력 필요 | 프로젝트에 연결할 Billing account |
-| 리전 | asia-northeast3 권장 | 모든 주요 리소스를 동일 리전에 배치 |
-| Cloud Run 서비스명 | key-manager 권장 | 소문자·숫자·하이픈 |
-| Cloud SQL 인스턴스명 | key-manager-db 권장 | 초기 확정 필요 |
-| 데이터베이스명 | keymanager 권장 | 기본 postgres DB 사용 금지 |
-| DB 사용자명 | keymanager-app 권장 | postgres 관리자와 분리 |
-| Artifact Registry 저장소 | key-manager 권장 | Docker 형식 |
-| 런타임 서비스 계정 | key-manager-runtime 권장 | Cloud Run 실행 전용 |
-| 배포 서비스 계정 | key-manager-deployer 권장 | Cloud Build 배포 전용 |
-| GitHub 저장소 | donghyunlee-dev/key-manager | master 브랜치 기준 |
-| 운영 도메인 | 입력 필요 | 도메인 연결 시 사용 |
+| GCP 프로젝트 ID | 입력 필요 | 전역 고유 ID |
+| 결제 계정 | 입력 필요 | 프로젝트에 연결 |
+| 리전 | asia-northeast3 | 서울 |
+| 존 | asia-northeast3-a 권장 | 리전 내 단일 존 |
+| VM 이름 | key-manager-vm | 소문자·숫자·하이픈 |
+| 머신 타입 | e2-small | 2 GiB, 부족하면 e2-medium |
+| 부팅 디스크 | 30GB balanced persistent disk | OS·Docker·DB 저장 |
+| 운영 도메인 | 입력 필요 | HTTPS 인증서에 사용 |
+| DB 이름 | keymanager | 기본 postgres DB 사용 금지 |
+| DB 사용자 | keymanager-app | postgres 관리자와 분리 |
+| 런타임 서비스 계정 | key-manager-runtime | Secret Manager 접근 |
+| 운영 관리자 | 입력 필요 | GCP 운영 권한 |
+| 승인 검토자 | 입력 필요 | 운영 관리자와 동일 권한 |
 
-## 권장 초기값
+## VM 서비스
 
-| 설정 | 권장값 |
+| 구성 | 값 |
 |---|---|
-| Cloud Run 실행 환경 | Second generation |
-| Cloud Run 수신 트래픽 | All |
-| Cloud Run 인증 | 애플리케이션 로그인 사용, 공개 호출 허용 |
-| 최소 인스턴스 | 0 |
-| 최대 인스턴스 | 3 |
-| CPU | 1 |
-| 메모리 | 512MiB부터 시작 |
-| 동시성 | 80부터 시작 |
-| Cloud SQL 에디션 | Enterprise |
-| Cloud SQL preset | Sandbox 또는 승인된 소규모 운영 preset |
-| Cloud SQL 가용성 | Single zone |
-| Cloud SQL 백업 | 자동 백업 활성화 |
-| Secret 복제 | Automatic |
-| Secret version | latest 금지, 숫자 version 고정 |
+| Nginx | 80, 443 |
+| React | Nginx 정적 파일 |
+| Spring Boot | 내부 8080 |
+| PostgreSQL | Docker 내부 5432 |
+| Docker Compose | 단일 VM |
+| Secret Manager | 외부 Credential·DB Secret |
+| Cloud Run | 사용하지 않음 |
+| Cloud SQL | 사용하지 않음 |
+| Artifact Registry | 초기에는 사용하지 않음 |
 
-## 절대 기록하지 않는 값
+## 절대 저장하지 않는 값
 
-관리자 초기 비밀번호, DB 비밀번호, 외부 계정 비밀번호, 서비스 계정 JSON key, Secret 원문은 문서·GitHub·스크린샷·Cloud Build 로그에 남기지 않는다.
+관리자 초기 비밀번호, DB 비밀번호, 외부 계정 비밀번호, 서비스 계정 JSON key, Secret 원문은 문서·GitHub·스크린샷·VM의 .env 파일에 저장하지 않는다.
