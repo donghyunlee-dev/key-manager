@@ -10,7 +10,7 @@ depends_on:
   - PH-PERMISSION
 related_screens:
   - PLT-01, SRC-01, PLT-03, ADM-06, CRD-06
-deliverable: 사이트·계정 검색, 복사·접속, 관리자 계정 활동
+deliverable: 사이트·계정 검색, 복사·접속, 관리자 사용 현황과 최근 활동
 verification:
   status: not_started
   last_run_at: null

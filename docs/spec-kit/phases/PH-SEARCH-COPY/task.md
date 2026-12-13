@@ -13,4 +13,4 @@ phase_id: PH-SEARCH-COPY
 - [ ] TASK-PH-SEARCH-COPY-RESULT: result.md와 status.yaml 갱신
 
 - [ ] TASK-PH-SEARCH-COPY-PLATFORM · 이름·도메인으로 사이트를 찾고 선택 플랫폼 안에서 계정 별칭을 검색
-- [ ] TASK-PH-SEARCH-COPY-ACTIVITY · 관리자 계정 활동을 사이트·계정·작업자별로 조회하고 복사값 없이 항목 종류를 표시
+- [ ] TASK-PH-SEARCH-COPY-ACTIVITY · 관리자 사용 현황의 활성 수치와 일별 활동을 집계하고 사이트·계정·작업자별로 최근 활동 조회

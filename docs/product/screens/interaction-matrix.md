@@ -15,7 +15,7 @@
 | CRD-02 | 수정 | credentials | exact version 갱신 | 412·Secret 실패 |
 | ADM-05 | 미사용 처리 | admin/users/{id}/status | 기존 세션 폐기 | 마지막 활성 ADMIN 보호 |
 | CRD-04 | ADMIN 권한 설정 | permissions | 새 담당자 WRITE 부여·감사 | 미사용 대상 선택 |
-| ADM-06 | 계정 활동 조회 | admin/audit | 누가 어느 사이트의 계정을 등록·수정·복사 요청했는지 확인 | ADMIN 외 접근 |
+| ADM-06 | 관리자 첫 화면·사용 현황 | admin/audit/summary, admin/audit | 플랫폼·계정 수, 일별 활동, 최근 등록·수정·복사 요청 확인 | ADMIN 외 접근·요약 또는 목록 실패 |
 | ADM-08 | 삭제·변경 이력 조회 | admin/*/{id}/history | 허용된 과거 상태 표시 | ADMIN 외 접근 |
 
 ## 화면별 검증 공통

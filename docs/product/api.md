@@ -77,13 +77,22 @@ Credential 요약은 `id,platformId,name,loginUrlOverride,launchHost,version`을
 
 | 메서드 및 경로 | 범위 |
 |---|---|
+| GET /admin/audit/summary | ADMIN 사용 현황 전용. `from,to` 범위의 일별 활동과 현재 활성 플랫폼·계정 수를 반환한다. |
 | GET /admin/audit | 관리자 계정 활동 전용. `action,actorUserId,platformId,credentialId,from,to,cursor,limit`로 필터링하고 최신순으로 반환한다. |
 | GET /admin/deleted | ADMIN 삭제된 Platform·Credential. `type,from,to,cursor,limit` |
 | GET /admin/users/{id}/history | ADMIN 사용자 상태·역할·기본 정보 변경 이력 |
 | GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 계정 활동은 해당 Credential로 필터링한 감사 조회를 사용한다. |
 | GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
 
-`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialName,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·계정·작업자 이름은 이벤트 당시 값을 사용한다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
+`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 조회 범위는 `from` 포함, `to` 제외이며 같은 시각에는 이벤트 ID로 최신순 정렬을 확정한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialName,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·계정·작업자 이름은 이벤트 당시 값을 사용한다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
+
+## 관리자 사용 현황 집계
+
+`GET /admin/audit/summary` 요청의 `from,to`는 UTC ISO 8601이며, 관리 화면은 오늘을 포함한 최근 7일 또는 30일의 KST 날짜 구간을 전달한다. 현재일은 요청 직전 시각까지 포함한다. 서버는 `from < to`와 최대 30개 KST 날짜 범위를 검증한다. 응답은 `{asOf,from,to,timeZone,activePlatformCount,activeCredentialCount,copyRequestCount,dailyActivity}`이다. `asOf`는 활성 수치 조회 시각이다.
+
+- 활성 플랫폼은 `deleted_at`이 없는 플랫폼, 활성 Credential은 해당 활성 플랫폼 아래에서 `deleted_at`이 없는 계정이다.
+- `timeZone`은 `Asia/Seoul`이다. 각 `dailyActivity` 항목은 날짜 `date`와 `registered,updated,copyApproved`를 포함하고, 활동이 없는 날짜는 값 0을 반환한다. `copyRequestCount`는 해당 기간의 `copyApproved` 합계다.
+- 등록·수정 성공 및 복사 승인 이벤트를 집계한다. 동일 계정의 아이디와 비밀번호 복사를 별도로 요청하면 각각 1건씩 센다. 요약과 최근 활동은 같은 기간 경계를 사용한다. 사이트·계정·작업자·활동 필터는 `GET /admin/audit` 목록에만 적용한다.
 
 ## 실패 응답
 
