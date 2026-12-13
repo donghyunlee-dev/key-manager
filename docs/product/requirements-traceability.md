@@ -7,10 +7,10 @@
 | 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
-| 사이트 사용자를 READ로 추가하고 권한 변경 | DEC-ACL-001, domain-model, api | PLT-04, CRD-04 | PH-PERMISSION | PERM-ADD-READ, PERM-ROLE-SPLIT, PERM-OFFBOARD |
+| 등록자·ADMIN의 사이트 공유와 READ 기본 부여 | DEC-ACL-001, domain-model, api | PLT-04, CRD-04 | PH-PERMISSION | PERM-ADD-READ, PERM-SHARE-OWNER, PERM-OFFBOARD |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
 | 사이트 검색 후 하단 계정 목록과 복사 | DEC-UX-003, api, ui-ux | PLT-01, SRC-01, PLT-03 | PH-SEARCH-COPY | SEARCH-PLATFORM, SEARCH-CREDENTIAL, COPY-EXTERNAL-FORM |
-| 관리자 계정 활동 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY |
+| 관리자 감사 활동과 계정 이력 조회 | DEC-UX-003, api, database | ADM-06, CRD-06 | PH-CREDENTIAL, PH-SEARCH-COPY | CRD-ACTIVITY, COPY-AUDIT, INT-ACCOUNT-ACTIVITY, INT-AUDIT-HISTORY |
 | 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
 | 사이트 권한을 하위 계정에 적용 | DEC-ACL-001, domain-model | PLT-03, PLT-04, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-SITE-SCOPE |
 | 플랫폼 등록 및 초기 사용자의 READ 부여 | DEC-ACL-003, api, database | PLT-02, PLT-04 | PH-PLATFORM, PH-PERMISSION | PLT-INITIAL-USERS, INT-SITE-MEMBERS |
@@ -23,6 +23,7 @@
 | 관리자 첫 화면의 사용 현황 | DEC-UX-004, ui-ux, api, database | AUTH-01, ADM-06 | PH-FRONTEND-SHELL, PH-SEARCH-COPY, PH-INTEGRATION | UI-ROLE-SPLIT, ACTIVITY-SUMMARY, INT-ACCOUNT-ACTIVITY |
 | 사용자 세로 목록과 계정 인라인 관리 | DEC-UX-005, DEC-CRD-003, ui-ux, api | PLT-01, PLT-03, PLT-04, CRD-01~03 | PH-PLATFORM, PH-CREDENTIAL | PLT-STACK, CRD-INLINE, INT-PLATFORM-DETAIL |
 | 플랫폼 전체 소프트 삭제 | DEC-PLT-003, api, database | PLT-04, PLT-05 | PH-PLATFORM | PLT-DELETE |
+| 플랫폼·계정·공유·로그인·사용자 감사 이력 | DEC-AUD-002, api, database, security | ADM-06, ADM-08, CRD-05, CRD-06 | PH-INTEGRATION | INT-AUDIT-HISTORY |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단

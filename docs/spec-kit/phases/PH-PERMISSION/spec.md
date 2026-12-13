@@ -5,7 +5,7 @@ status: draft
 
 ## 목표
 
-사이트 사용자와 READ/WRITE 권한 설정을 독립적으로 구현하고 검증한다.
+플랫폼 등록자·ADMIN의 사이트 공유와 READ/WRITE 권한 설정을 검증한다.
 
 ## 범위
 

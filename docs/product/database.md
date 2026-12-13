@@ -31,7 +31,7 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 `platform_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 활성 USER만 유효하다. ADMIN을 통한 신규 등록은 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. USER가 등록한 플랫폼은 생성자 WRITE, ADMIN이 등록한 플랫폼은 선택한 초기 사용자 READ를 플랫폼 생성과 함께 확정한다.
+permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 활성 USER만 유효하다. 등록자 또는 ADMIN의 신규 공유는 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. USER가 등록한 플랫폼은 생성자 WRITE, 등록 폼에서 지정한 팀원은 READ를 플랫폼 생성과 함께 확정한다.
 
 ## credential
 
@@ -39,23 +39,29 @@ permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용
 
 username은 편집 가능한 외부 로그인 ID다. PK와 권한 연결에는 UUID를 사용한다. username에 유일성 제약을 부여하지 않는다. secret_id는 unique이고 secret_version은 양수다. 외부 비밀번호는 Secret Manager의 정확한 버전을 참조한다.
 
-## credential_history
-
-허용한 변경 필드와 전후 메타데이터만 JSONB로 보존한다. `credential_id, version` unique. 허용 메타데이터는 Platform ID, 마스킹한 로그인 ID, 삭제 상태다. 로그인 ID가 변경되면 변경 항목 표시와 마스킹한 값만 남긴다. 비밀번호·외부 로그인 ID 원문·Secret 참조 및 payload는 이력에 저장하지 않는다.
-
 ## audit_log
 
-`id, actor_user_id, target_user_id, platform_id, credential_id, action, outcome, reason_code, changed_fields, request_id, version, created_at`
+`id, actor_user_id, target_user_id, platform_id, credential_id, action, outcome, reason_code, changed_fields, request_id, version, category, before_state, after_state, context, created_at`
 
-append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다. 계정 활동용 등록·수정·복사 승인 이벤트에 `actor_name_snapshot, platform_name_snapshot, destination_host, credential_label_snapshot`을 남긴다. 복사는 `copied_field`로 구분하고, 수정의 `changed_fields`에는 변경 항목명만 남긴다. 계정 라벨은 마스킹한 외부 로그인 ID와 내부 계정 식별자로 구성한다. 비밀번호·외부 로그인 ID 원문·전체 접속 URL·쿼리는 계정 활동에 포함하지 않는다.
+append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한다. 계정과 관련된 이벤트에 `actor_name_snapshot, platform_name_snapshot, destination_host, credential_label_snapshot`을 남긴다. 복사는 `context.copiedField`로 구분하고, 수정의 `changed_fields`에는 변경 항목명만 남긴다. 계정 라벨은 마스킹한 외부 로그인 ID와 내부 계정 식별자로 구성한다. 비밀번호·외부 로그인 ID 원문·전체 접속 URL·쿼리는 계정 활동에 포함하지 않는다.
 
 ## 인덱스
 
-Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 platform_permission user_id·platform_id, audit actor·created_at, audit credential·created_at, history credential·version 인덱스를 생성한다.
+Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리자 계정 활동의 이벤트 종류·시각·작업자·대상 조회를 기준으로 인덱스를 검증한다. 활성 Credential platform_id, 활성 platform_permission user_id·platform_id, audit actor·created_at, audit credential·created_at, audit category·created_at 인덱스를 생성한다.
 
-## Platform·사용자 변경 이력
+## 변경 이력의 원본
 
-`platform_history`와 `user_history`는 ID, 대상 ID, 변경자, 변경 시각, request_id와 허용 필드의 변경 전후 값을 보존한다. Platform은 이름·URL·설명·삭제 상태, 사용자는 표시 이름·로그인 ID·역할·활성 상태를 대상으로 한다. Credential·Platform 삭제 목록은 각 원본의 삭제 메타데이터에서 조회한다. 사용자 이력에는 비활성화 및 재활성화가 포함된다.
+플랫폼·Credential·사용자·사이트 권한의 변경과 감사 이벤트를 같은 DB 트랜잭션에서 기록한다. 이력 API와 관리자 감사 상세는 같은 이벤트의 `before_state`·`after_state`를 읽는다. 생성은 이전 값, 사용자 권한 회수는 이후 권한 값을 비울 수 있다. 소프트 삭제에는 삭제 상태의 전후를 남긴다. 플랫폼 전체 삭제는 부모 및 각 하위 계정 이벤트를 같은 `request_id`로 연결한다.
+
+| 대상 | 기록할 데이터 |
+|---|---|
+| 플랫폼 | 사이트명, 승인된 URL 표시값, 비고, 삭제 상태 |
+| 계정 | 사이트 ID, 마스킹한 외부 로그인 ID, 삭제 상태, 변경 항목명 |
+| 사이트 권한 | 사이트 ID, 대상 사용자 ID, READ/WRITE 부여·변경·회수 |
+| 사용자 | 이름, 서비스 로그인 ID, 역할, 사용·잠금·비밀번호 변경 필요 상태 |
+| 로그인과 접근 | 결과·사유 코드, 실패 횟수 및 잠금 전후, 복사 항목 또는 접속 목적지 도메인 |
+
+비밀번호·인증 해시·Secret payload 및 참조·토큰·세션 식별자는 이력에 남기지 않는다. 외부 계정 ID 원문과 URL 쿼리도 제외한다. 계정 비밀번호 변경은 필드 변경 사실만 기록한다. 기존 삭제 데이터 목록은 원본의 삭제 메타데이터를 조회한다.
 
 ## 쓰기 작업과 감사
 
@@ -65,4 +71,4 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 
 ## 관리자 사용 현황 집계
 
-활성 플랫폼 수와 활성 Credential 수는 삭제 상태를 기준으로 현재 원본에서 계산한다. 일별 추이는 선택 시간 범위의 Credential 등록·수정·복사 승인 감사 이벤트를 KST 날짜별로 집계한다. 삭제되거나 이름이 바뀐 계정의 과거 이벤트도 기간 집계에 포함한다. 집계에는 Secret 조회가 필요하지 않다. 시각·이벤트 종류를 기준으로 조회 계획을 확인한다.
+활성 플랫폼 수와 활성 Credential 수는 삭제 상태를 기준으로 현재 원본에서 계산한다. 활성 일반 사용자 수는 ACTIVE 상태의 USER를 집계한다. 일별 추이는 선택 시간 범위의 관리자 감사 이벤트를 KST 날짜별로 집계한다. 복사 요청 수는 그중 복사 승인 이벤트만 집계한다. 삭제되거나 이름이 바뀐 대상의 과거 이벤트도 기간 집계에 포함한다. 일별 건수는 플랫폼·계정·공유 권한·로그인·사용자 유형으로 구분한다. 집계에는 Secret 조회가 필요하지 않다. 시각·이벤트 종류를 기준으로 조회 계획을 확인한다.

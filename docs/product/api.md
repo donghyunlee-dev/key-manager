@@ -44,17 +44,18 @@
 
 | 메서드 및 경로 | 요청·응답 |
 |---|---|
-| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 현재 사이트 READ/WRITE가 있는 활성 플랫폼을 조회한다. |
-| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag. 사이트 WRITE·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
-| POST /platforms | `{name,url,description?,confirmDuplicate?,initialUserIds?}` → 생성된 Platform. ADMIN은 초기 사용자 ID를 전달할 수 있다. 플랫폼과 초기 READ 권한을 같은 DB 트랜잭션에서 확정한다. USER 생성자는 본인 WRITE를 자동으로 받는다. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
+| GET /platforms | `q,cursor,limit` → 이름·도메인으로 검색한다. ADMIN은 전체 활성 플랫폼, USER는 본인이 등록했거나 현재 사이트 READ/WRITE를 받은 활성 플랫폼을 조회한다. |
+| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag. 등록자·사이트 WRITE·ADMIN의 응답에 `activeCredentialCount`를 포함한다. |
+| POST /platforms | `{name,url,description?,confirmDuplicate?,initialUserIds?}` → 생성된 Platform. 등록자는 팀원 ID를 전달할 수 있다. 플랫폼과 초기 팀원 READ 권한을 같은 DB 트랜잭션에서 확정한다. USER 등록자의 WRITE도 같은 트랜잭션에서 자동 부여한다. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
 | PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform |
 | POST /platforms/{id}/delete | `{reauthPassword,expectedActiveCredentialCount}`와 If-Match → 플랫폼과 활성 Credential을 소프트 삭제하고 204. 알려준 계정 수와 달라졌으면 409다. |
-| GET /platforms/{id}/permissions | `cursor,limit` → 현재 사이트의 활성 사용자 목록 `items:[{userId,name,loginId,permission}]`. ADMIN 전용 |
-| GET /platforms/{id}/permission-candidates | `q,cursor,limit` → 현재 사이트에 권한이 없는 활성 USER의 `id,name,loginId`. ADMIN 전용 |
-| POST /platforms/{id}/permissions | `{userId}` → 새 등록은 201, 기존 사용자는 200. 두 응답 모두 `{userId,name,loginId,permission}`. ADMIN 전용. 이미 등록된 사용자는 현재 권한을 반환한다. |
-| PUT /platforms/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 기존 사이트 사용자의 변경된 권한. ADMIN 전용 |
-| POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. ADMIN 전용 |
-| GET /platforms/{id}/credentials | `cursor,limit` → ADMIN은 등록자 필드가 포함된 사이트의 활성 Credential 전체를 조회한다. USER는 현재 사이트 READ/WRITE가 필요하다. 삭제된 플랫폼은 404다. |
+| GET /platforms/permission-candidates | `q,cursor,limit` → 플랫폼 등록 폼의 활성 USER 후보 `{id,name,loginId}`. 호출자를 제외한다. |
+| GET /platforms/{id}/permissions | `cursor,limit` → 현재 사이트의 활성 사용자 목록 `items:[{userId,name,loginId,permission}]`. 등록자·ADMIN 전용 |
+| GET /platforms/{id}/permission-candidates | `q,cursor,limit` → 현재 사이트에 권한이 없는 활성 USER의 `id,name,loginId`. 등록자·ADMIN 전용 |
+| POST /platforms/{id}/permissions | `{userId}` → 새 등록은 201, 기존 사용자는 200. 두 응답 모두 `{userId,name,loginId,permission}`. 등록자·ADMIN 전용. 이미 등록된 사용자는 현재 권한을 반환한다. |
+| PUT /platforms/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 기존 사이트 사용자의 변경된 권한. 등록자·ADMIN 전용 |
+| POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. 등록자·ADMIN 전용 |
+| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 접근할 수 있는 사이트의 활성 Credential과 등록자 필드를 조회한다. USER는 등록자 또는 현재 사이트 READ/WRITE가 필요하다. 삭제된 플랫폼은 404다. |
 | POST /platforms/{id}/credentials | `{username,password,reauthPassword}` → 생성된 Credential. 사이트 WRITE 또는 ADMIN이 등록한다. 등록자를 기록하며 사이트 권한은 유지한다. |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | 사이트 WRITE 또는 ADMIN. Credential 요약과 ETag |
@@ -63,9 +64,9 @@
 | POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
 | POST /credentials/{id}/launch | 본문 없음 → `{url}` |
 
-복사와 접속은 USER의 해당 사이트 READ/WRITE를 요구한다. ADMIN 세션에서 이 전용 경로를 직접 호출하거나 USER가 사이트 권한 관리 경로를 직접 호출하면 403이다. 관리자 계정 목록에는 `createdByUserId,createdByName`을 포함하고 비밀번호는 제외한다.
+복사와 접속은 해당 사이트에 대한 USER 접근 권한을 요구한다. ADMIN 세션이 이 사용자 전용 경로를 호출하면 403이다. USER가 등록자가 아닌 사이트에서 부여·변경·회수를 시도하면 보호 리소스와 동일한 404를 반환한다. 계정 목록에는 `createdByUserId,createdByName`을 포함하고 외부 비밀번호는 제외한다.
 
-기존 사이트 후보는 권한 보유자를 제외한 뒤 검색과 페이지 처리를 한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. `initialUserIds` 지정은 ADMIN 전용이며 일반 사용자 요청에서 전달하면 403이다. 관리자가 지정한 초기 대상은 저장 시 모두 활성 USER인지 검증하고 중복 ID는 한 번만 처리한다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
+기존 사이트 후보는 권한 보유자를 제외한 뒤 검색과 페이지 처리를 한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. 초기 대상은 저장 시 모두 활성 USER인지 검증한다. 호출자와 중복 ID는 팀원 목록에서 제외한다. 활성 등록자의 WRITE 회수·강등은 409다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
 
 Credential 요약은 `id,platformId,username,version`을 포함한다. `username`은 외부 로그인 ID이고 수정할 수 있다. 계정의 PK와 권한 연결에는 별도의 UUID를 사용한다. 비밀번호는 명시적 복사 성공 응답의 `value`에만 포함되고 Secret ID·버전은 내부 값이다. `reauthPassword`는 현재 Key Manager 로그인 비밀번호다.
 
@@ -79,22 +80,25 @@ Credential 요약은 `id,platformId,username,version`을 포함한다. `username
 
 | 메서드 및 경로 | 범위 |
 |---|---|
-| GET /admin/audit/summary | ADMIN 사용 현황 전용. `from,to` 범위의 일별 활동과 현재 활성 플랫폼·계정 수를 반환한다. |
-| GET /admin/audit | 관리자 계정 활동 전용. `action,actorUserId,platformId,credentialId,from,to,cursor,limit`로 필터링하고 최신순으로 반환한다. |
+| GET /admin/audit/summary | ADMIN 사용 현황 전용. `from,to` 범위의 일별 활동과 현재 활성 플랫폼·계정·일반 사용자 수를 반환한다. |
+| GET /admin/audit | 관리자 감사 목록. `category,action,outcome,actorUserId,targetUserId,platformId,credentialId,from,to,cursor,limit` 필터, 최신순. |
+| GET /admin/audit/{eventId} | 관리자 단일 이벤트. 변경 전·후와 관련 대상, 서버 관측 결과를 반환한다. |
 | GET /admin/deleted | ADMIN 삭제된 Platform·Credential. `type,from,to,cursor,limit` |
 | GET /admin/users/{id}/history | ADMIN 사용자 상태·역할·기본 정보 변경 이력 |
-| GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 계정 활동은 해당 Credential로 필터링한 감사 조회를 사용한다. |
+| GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 복사·접속 기록은 해당 Credential로 필터링한 감사 조회를 사용한다. |
 | GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
 
-`GET /admin/audit`는 `CREDENTIAL_REGISTERED`, `CREDENTIAL_UPDATED`, `CREDENTIAL_COPY_APPROVED`만 조회한다. 조회 범위는 `from` 포함, `to` 제외이며 같은 시각에는 이벤트 ID로 최신순 정렬을 확정한다. 각 항목은 `action,createdAt,actorUserId,actorName,platformId,platformName,destinationHost,credentialId,credentialLabel,requestId`와 해당 동작의 `changedFields?` 또는 `copiedField?`를 반환한다. 사이트·작업자 이름과 계정 라벨은 이벤트 당시 값을 사용한다. 계정 라벨은 마스킹한 외부 로그인 ID와 내부 계정 식별자를 사용한다. 전체 외부 로그인 ID를 마스킹 없이 기록하지 않는다. 복사 필드는 `USERNAME` 또는 `PASSWORD`이며 실제 값은 반환하지 않는다. 내부 실패 이벤트와 외부 로그인 결과는 이 화면의 조회 범위에서 제외한다. 복구 API는 제공하지 않는다.
+`GET /admin/audit`의 이벤트 종류는 `PLATFORM,CREDENTIAL,PERMISSION,AUTH,USER`다. 조회 범위는 `from` 포함, `to` 제외이며 시각이 같을 때 이벤트 ID로 정렬한다. 목록은 `id,category,action,outcome,createdAt,actor,target,requestId,changedFields`를 반환한다. 사이트와 작업자 이름 및 마스킹한 계정 라벨은 당시 표시값을 사용한다.
+
+이벤트 상세에는 데이터 변경의 `beforeState,afterState` 또는 접근·인증의 `context`를 반환한다. 변경 전후는 허용 필드로 제한한다. 로그인은 이 서비스에서 관측한 성공·실패 및 관련 계정 잠금 상태를 기록한다. 복사는 요청 종류와 값 반환 승인, 사이트 열기는 URL 반환 승인을 보존한다. 비밀번호·해시·토큰·세션 식별자·복사값·외부 로그인 ID 원문은 감사 응답에 포함하지 않는다. 복구 API는 제공하지 않는다.
 
 ## 관리자 사용 현황 집계
 
-`GET /admin/audit/summary` 요청의 `from,to`는 UTC ISO 8601이며, 관리 화면은 오늘을 포함한 최근 7일 또는 30일의 KST 날짜 구간을 전달한다. 현재일은 요청 직전 시각까지 포함한다. 서버는 `from < to`와 최대 30개 KST 날짜 범위를 검증한다. 응답은 `{asOf,from,to,timeZone,activePlatformCount,activeCredentialCount,copyRequestCount,dailyActivity}`이다. `asOf`는 활성 수치 조회 시각이다.
+`GET /admin/audit/summary` 요청의 `from,to`는 UTC ISO 8601이며, 관리 화면은 오늘을 포함한 최근 7일 또는 30일의 KST 날짜 구간을 전달한다. 현재일은 요청 직전 시각까지 포함한다. 서버는 `from < to`와 최대 30개 KST 날짜 범위를 검증한다. 응답은 `{asOf,from,to,timeZone,activePlatformCount,activeCredentialCount,activeUserCount,copyRequestCount,dailyActivity}`이다. `asOf`는 활성 수치 조회 시각이다.
 
 - 활성 플랫폼은 `deleted_at`이 없는 플랫폼, 활성 Credential은 해당 활성 플랫폼 아래에서 `deleted_at`이 없는 계정이다.
-- `timeZone`은 `Asia/Seoul`이다. 각 `dailyActivity` 항목은 날짜 `date`와 `registered,updated,copyApproved`를 포함하고, 활동이 없는 날짜는 값 0을 반환한다. `copyRequestCount`는 해당 기간의 `copyApproved` 합계다.
-- 등록·수정 성공 및 복사 승인 이벤트를 집계한다. 동일 계정의 아이디와 비밀번호 복사를 별도로 요청하면 각각 1건씩 센다. 요약과 최근 활동은 같은 기간 경계를 사용한다. 사이트·계정·작업자·활동 필터는 `GET /admin/audit` 목록에만 적용한다.
+- `timeZone`은 `Asia/Seoul`이다. 활성 사용자는 ACTIVE 상태의 USER다. 각 `dailyActivity` 항목은 KST 날짜 `date`와 `platform,credential,permission,auth,user` 유형별 건수를 포함한다. 활동이 없는 날짜와 유형은 0으로 채운다.
+- 일별 수치는 관리자 감사에 포함된 이벤트를 유형별로 집계한다. `copyRequestCount`는 기간 내 복사 승인 건수다. 동일 계정의 아이디와 비밀번호 복사를 별도로 요청하면 각각 1건씩 센다. 요약과 최근 활동은 같은 기간 경계를 사용한다. 사이트·계정·작업자·활동 필터는 `GET /admin/audit` 목록에만 적용한다.
 
 ## 실패 응답
 
