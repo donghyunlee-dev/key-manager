@@ -6,11 +6,14 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 ## users
 
-`id, name, login_id, password_hash, role, status, must_change_password, auth_version, created_at, updated_at`
+`id, name, login_id, password_hash, role, status, must_change_password, failed_login_count, locked_at, auth_version, created_at, updated_at`
 
 - login_id unique
 - role: ADMIN 또는 USER
 - status: ACTIVE 또는 DISABLED
+- 로그인 실패 5회 도달 시 failed_login_count를 기준으로 locked_at을 기록하고 인증을 차단
+- 관리자 잠금 해제 시 failed_login_count=0, locked_at=null
+- 성공 로그인 시 failed_login_count=0
 - 마지막 활성 ADMIN 보호
 - password_hash와 인증 입력값은 조회 DTO에 포함하지 않음
 
