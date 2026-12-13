@@ -6,11 +6,10 @@ owner: null
 started_at: null
 completed_at: null
 updated_at: 2026-12-13
-depends_on:
-  - 없음
+depends_on: []
 related_screens:
   - AUTH-01
-deliverable: 로그인 API, 세션 정책, 실패 제한, 보안 테스트
+deliverable: 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
 verification:
   status: not_started
   last_run_at: null

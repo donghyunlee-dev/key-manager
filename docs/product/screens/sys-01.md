@@ -6,7 +6,7 @@ related_phase: PH-INTEGRATION
 
 ## 목적
 
-접근 불가·대상 없음 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+접근할 수 없는 화면에서 다음 행동을 제공한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-INTEGRATION
-- API: 구현 전 API 문서에 연결
+- API: 공통 401·403·404 처리 · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

@@ -2,7 +2,7 @@
 
 ## 최종 실행 구조
 
-인터넷 → HTTPS Nginx → Docker Compose network
+승인된 서비스 진입 경로 → HTTPS Nginx → Docker Compose network
 
 - frontend: React build 정적 파일을 Nginx가 제공
 - backend: Java 25 Spring Boot API
@@ -44,10 +44,20 @@ frontend/src/app, modules/auth, modules/user, modules/platform, modules/credenti
 - Nginx만 80·443 listen
 - Spring Boot는 Docker 내부 8080
 - PostgreSQL은 Docker 내부 5432
-- GCP 방화벽은 80·443 허용
+- GCP 방화벽은 승인된 진입 경로의 HTTPS와 필요한 HTTP 통신을 허용
 - SSH는 IAP 또는 승인된 관리자 IP만 허용
 - DB 5432와 Spring Boot 8080은 외부 차단
 
-## 트랜잭션·백업
+## 트랜잭션과 외부 Secret 쓰기
 
-DB 변경과 audit_log 기록은 하나의 DB transaction으로 처리한다. PostgreSQL 데이터는 정기 논리 백업과 디스크 snapshot을 모두 사용한다. Secret Manager 실패 시 Credential 생성·수정은 실패 처리한다.
+DB 변경, 성공 감사와 해당 변경의 이력은 같은 트랜잭션에서 확정한다. 검증 실패 감사는 롤백되는 업무 트랜잭션 밖에 기록한다. 민감 작업에 필요한 감사 저장이 실패하면 작업 성공이나 복사 값을 반환하지 않는다.
+
+- Credential 생성·수정은 작업 키로 DB 작업 레코드를 먼저 확보한다. 메타데이터만 변경하면 Secret 버전을 유지한다. Secret을 바꾸는 경우 작업 단위로 직렬화하고, 새 버전의 번호를 확인한 뒤 DB 트랜잭션에서 권한·리소스 버전을 다시 검사하고 참조와 감사·이력을 함께 확정한다.
+- 성공 응답이 유실된 경우 같은 키로 기존 결과를 반환한다. Secret 쓰기 결과를 확인할 수 없으면 재조정 대상으로 전환하고 같은 Credential을 변경하는 추가 Secret 쓰기를 보류한다. 조정 작업은 Secret 메타데이터와 작업의 관측 정보를 대조해 확정 가능한 결과만 반영한다. 비밀 입력이 다시 필요하면 해당 작업을 실패로 닫고 사용자가 새 작업으로 재제출한다.
+- 새 버전이 생성된 뒤 DB 커밋이 실패하면 기존 확정 참조를 사용한다. 참조되지 않은 새 버전과 미완료 작업은 조정 대상으로 관리한다. 실행 중인 작업 또는 유지 중인 복구 지점에서 참조할 수 있는 버전을 운영 정리 대상으로 선택하지 않는다.
+- 복사는 Secret을 읽은 뒤 권한·현재 버전을 다시 확인하고 전달 승인 감사를 커밋한 후 응답한다. 권한 회수와 감사 확정의 순서를 저장소에서 일관되게 결정한다. 이미 전달한 시스템 클립보드 값은 회수가 적용되지 않는다.
+- Platform 삭제와 Credential 생성, 마지막 WRITE와 사용자 비활성화, 마지막 활성 ADMIN의 상태 변경은 관련 변경을 DB에서 직렬화한다.
+
+## 백업과 복구
+
+PostgreSQL 논리 백업과 디스크 스냅샷을 구성한다. 복구 시점의 Credential이 참조하는 Secret 버전의 가용성까지 검증한다. 이전 앱 이미지의 배포는 스키마 호환이나 승인된 DB 복구 절차를 따른다. [배포 Runbook](../operations/gcp/deployment-runbook.md)

@@ -1,65 +1,21 @@
 # 로그인 프로세스
 
-관련 화면: AUTH-01, AUTH-02  
-관련 Phase: PH-AUTH-LOGIN, PH-AUTH-PASSWORD  
-관련 API: POST /api/v1/auth/login, GET /api/v1/auth/me
-
-## 사용자 흐름
+관련 화면은 AUTH-01, AUTH-02입니다. [인증 API](../api.md) · [PH-AUTH-LOGIN](../../spec-kit/phases/PH-AUTH-LOGIN/spec.md)
 
 ```mermaid
 flowchart TD
-    A([사이트 접속]) --> B[로그인 화면 AUTH-01]
-    B --> C[로그인 ID와 비밀번호 입력]
-    C --> D{입력 형식 검증}
-    D -- 실패 --> E[필드 오류 표시]
-    E --> C
-    D -- 통과 --> F[POST /auth/login]
-    F --> G{사용자 존재·활성 상태인가?}
-    G -- 아니오 --> H[일반 인증 실패 메시지]
-    H -.-> I[실패 감사 기록]
-    H --> C
-    G -- 예 --> J{비밀번호 일치?}
-    J -- 아니오 --> H
-    J -- 예 --> K[세션 생성 및 세션 ID 재발급]
-    K -.-> L[로그인 성공 감사 기록]
-    K --> M{must_change_password인가?}
-    M -- 예 --> N[AUTH-02 비밀번호 변경]
-    N --> O{변경 완료}
-    O -- 아니오 --> N
-    O -- 예 --> P[메인 화면]
-    M -- 아니오 --> P
+    A[AUTH-01 로그인] --> B[POST /auth/login]
+    B --> C{활성 계정이며 인증 성공}
+    C -- 아니오 --> D[일반 오류와 인증 실패 감사]
+    D --> A
+    C -- 예 --> E[세션 교체와 로그인 성공 감사]
+    E --> F{비밀번호 변경 필요}
+    F -- 아니오 --> G[메인 화면]
+    F -- 예 --> H[AUTH-02 강제 변경]
+    H --> I{변경 성공}
+    I -- 아니오 --> H
+    I -- 예 --> J[모든 세션 폐기]
+    J --> A
 ```
 
-## 서버 검증 순서
-
-```mermaid
-sequenceDiagram
-    actor User as 사용자
-    participant UI as React 화면
-    participant API as Auth API
-    participant Auth as 인증 서비스
-    participant DB as 사용자 DB
-    participant Audit as 감사 기록
-
-    User->>UI: ID·비밀번호 제출
-    UI->>API: POST /auth/login
-    API->>Auth: 인증 요청
-    Auth->>DB: 사용자 조회
-    DB-->>Auth: 상태·해시·must_change_password
-    Auth->>Auth: 활성 상태와 해시 검증
-    alt 실패
-        Auth->>Audit: 실패 기록(원문 제외)
-        Auth-->>API: 401 또는 429
-    else 성공
-        Auth->>Audit: 성공 기록
-        Auth-->>API: 사용자 요약·변경 필요 여부
-        API-->>UI: 세션 쿠키와 이동 정보
-    end
-```
-
-## 핵심 규칙
-
-- 비활성 사용자는 인증할 수 없다.
-- 실패 사유로 계정 존재 여부를 추측할 수 있는 메시지를 사용하지 않는다.
-- must_change_password 사용자는 비밀번호 변경 외 업무 API를 사용할 수 없다.
-- 비밀번호와 세션 값은 로그·화면·브라우저 저장소에 남기지 않는다.
+페이지를 다시 열면 `GET /session`으로 인증 및 강제 변경 상태를 조회한다. 강제 변경 세션은 세션 조회, 강제 변경, 로그아웃 경로만 호출한다. 활성 계정은 연속 5회 실패할 때 잠기며 잠금 시에도 일반 인증 실패 응답을 사용한다. 인증 성공과 관리자 잠금 해제는 실패 횟수를 초기화한다.

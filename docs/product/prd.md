@@ -20,4 +20,4 @@
 
 ## MVP
 
-로그인, 최초·초기화 비밀번호 변경, 사용자 관리, Platform과 Credential, READ/WRITE 공유, Secret Manager, 검색·복사, 감사·변경 이력, Soft Delete와 관리자 복구를 포함한다. OTP, 공개 가입, 그룹 권한은 제외한다.
+로그인, 최초·초기화 비밀번호 변경, 사용자 관리, Platform과 Credential, READ/WRITE 공유, Secret Manager, 검색·복사, 감사·변경 이력, Soft Delete와 관리자 전용 삭제·변경 이력를 포함한다. OTP, 공개 가입, 그룹 권한, 삭제·변경 데이터 복구는 제외한다.

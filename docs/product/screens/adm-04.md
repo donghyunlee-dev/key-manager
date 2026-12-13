@@ -2,7 +2,7 @@
 
 screen_id: ADM-04
 status: draft
-related_phase: PH-AUTH-PASSWORD, PH-AUDIT-PASSWORD
+related_phase: PH-USER-MANAGEMENT, PH-AUDIT-PASSWORD
 
 ## 목적
 
@@ -18,3 +18,7 @@ related_phase: PH-AUTH-PASSWORD, PH-AUDIT-PASSWORD
 ## 규칙
 
 ADMIN만 접근할 수 있다. 성공·실패 시도를 감사하되 비밀번호 값은 기록하지 않는다.
+
+## API 연결
+
+POST /admin/users/{id}/reset-password · [API 계약](../api.md)

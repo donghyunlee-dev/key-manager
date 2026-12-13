@@ -19,3 +19,5 @@ phase_id: PH-AUTH-PASSWORD
 ## 설계 규칙
 
 SOLID, Clean Architecture, Package by Feature를 적용한다. Controller나 React Page에 업무 규칙을 직접 넣지 않는다.
+
+강제·일반 비밀번호 변경 경로와 필수 성공·실패 감사 및 트랜잭션 경계를 이 Phase에서 구현한다. PH-AUDIT-PASSWORD는 관리자 초기화 이벤트와 통합 감사 계약까지 검증한다.

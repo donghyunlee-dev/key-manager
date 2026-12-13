@@ -11,7 +11,7 @@ status: draft
 
 - 관련 화면: USR-01, ADM-01, ADM-02, ADM-03, ADM-04, ADM-05, ADM-06, ADM-07, ADM-08
 - 선행 Phase: PH-AUTH-LOGIN
-- 산출물: 사용자 CRUD, bootstrap, 관리자 보호
+- 산출물: 관리자 사용자 관리·이력, 관리자 보호
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 
@@ -22,6 +22,6 @@ status: draft
 ## 완료 기준
 
 - 정상·실패·권한 우회·동시성 시나리오를 검증한다.
-- 민감정보가 DB·로그·응답·브라우저 저장소에 남지 않는다.
+- 비밀번호와 Secret 원문이 허용된 저장소·복사 응답 외에 보존되지 않는다. 로그인 해시는 승인된 사용자 저장소에만 둔다.
 - 관련 Screen/API/Test ID가 result.md에 연결된다.
 - test.md의 필수 조건을 모두 통과한다.

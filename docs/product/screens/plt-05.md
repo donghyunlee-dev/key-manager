@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-PLATFORM
-- API: 구현 전 API 문서에 연결
+- API: POST /platforms/{id}/delete · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

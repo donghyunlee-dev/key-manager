@@ -56,7 +56,7 @@ Console 메뉴: IAM 및 관리자 → 서비스 계정 → 서비스 계정 만�
 - ID: key-manager-runtime
 - 설명: VM runtime identity
 
-VM runtime 서비스 계정에 Secret Manager Secret Accessor를 필요한 Secret 단위로 부여한다. JSON key는 만들지 않는다.
+VM 런타임 서비스 계정에는 아래 Secret Manager 권한을 적용한다. VM에 cloud-platform OAuth scope를 설정하고 Application Default Credentials를 사용한다. JSON key는 만들지 않는다.
 
 운영 관리자와 승인 검토자는 동일한 VM 관리·Secret 관리·배포 권한을 갖도록 IAM을 구성한다.
 
@@ -71,8 +71,8 @@ Console 메뉴: Compute Engine → VM 인스턴스 → 인스턴스 만들기
 - 존: asia-northeast3-a
 - 머신 타입: e2-small
 - 부팅 디스크: Ubuntu 24.04 LTS, balanced persistent disk, 30GB
-- 방화벽: HTTP와 HTTPS 허용
-- 외부 IPv4: 운영 도메인을 사용할 경우 고정 외부 IP 예약
+- 방화벽: 승인된 서비스 도달 범위에서 HTTP 리디렉션과 HTTPS 사용
+- 외부 IPv4: 승인된 HTTPS 진입 경로가 직접 공개 VM인 경우 고정 외부 IP 예약
 - 서비스 계정: key-manager-runtime
 
 생성 후 SSH는 승인된 IP만 허용하거나 IAP 방식으로 제한한다. 공개 SSH 0.0.0.0/0은 사용하지 않는다.
@@ -85,10 +85,7 @@ https://cloud.google.com/compute/docs/create-linux-vm-instance
 
 Console 메뉴: VPC 네트워크 → 방화벽 → 방화벽 규칙 만들기
 
-허용:
-
-- tcp:80 from 0.0.0.0/0
-- tcp:443 from 0.0.0.0/0
+서비스 도달 범위를 [미확정 정책 목록](../../product/open-decisions.md)의 OPEN-OPS-002에서 승인한 뒤 방화벽을 설정한다. 승인된 진입 경로에만 443을 허용하고, 80은 HTTPS 리디렉션과 인증서 발급 방식에 필요한 범위로 제한한다.
 
 제한:
 
@@ -118,27 +115,33 @@ Docker volume으로 PostgreSQL 데이터를 보존한다.
 - 외부 포트 공개: 금지
 - schema: Flyway가 관리
 - backup: pg_dump를 별도 위치에 주기 저장
+- PostgreSQL 최초 초기화 시 운영 DB 암호를 Secret Manager에서 승인된 시작 프로세스로 읽어 컨테이너의 제한된 임시 메모리 파일로 전달한다. 파일은 초기화 후 제거한다. 애플리케이션 접속 역할과 migration·복구 역할을 분리한다. 기존 volume 재사용 시 초기화 값을 다시 적용하지 않으며 비밀번호 변경은 별도 절차로 수행한다.
 
 ## Secret Manager
 
-Console 메뉴: Secret Manager → Secret 만들기
+운영 설정 Secret ID는 `km-prod-db-password`, Credential ID는 `km-prod-credential-<uuid>` 형식을 사용한다. 개발용은 별도 DB·런타임 계정과 `km-dev-` 접두사를 사용한다. 저장 경로는 Cloud 리소스 이름으로 조합하고 Secret ID 자체에는 슬래시를 사용하지 않는다.
 
-최소 Secret:
+| 작업 | 주체 | 권한 범위 |
+|---|---|---|
+| 기동에 필요한 DB 설정 읽기 | VM 런타임 | 해당 설정 Secret의 `secretmanager.versions.access` |
+| Credential Secret 생성 | VM 런타임 | 프로젝트의 `secretmanager.secrets.create`만 포함한 커스텀 역할. 생성 권한은 새 Secret의 상위 프로젝트에 적용되므로 접두사 조건으로 대체할 수 없다. |
+| Credential 버전 추가·조회·조정 메타데이터 | VM 런타임 | 해당 환경 Credential 리소스만 대상으로 `secretmanager.versions.add`, `secretmanager.versions.access`, `secretmanager.versions.get`, `secretmanager.versions.list` |
+| 보존 기간이 지난 버전 정리 | 지정 운영 주체 | 승인된 대상에 한해 버전 비활성화·폐기 권한 |
 
-- key-manager/db-password
-- key-manager/session-secret
-- key-manager/external/credential-id
+Credential 범위는 리소스 유형과 환경 접두사를 확인하는 IAM Conditions로 제한한다. Secret 생성 권한이 프로젝트에 적용되는 점을 승인 항목에 포함한다. IAM과 앱 모두에서 환경·Credential 식별자가 일치하는지 검증한다. 런타임에는 Secret 전체 삭제, 버전 폐기·비활성화, IAM 변경 권한을 부여하지 않는다. 운영 런타임으로 신규·갱신·조회가 성공하고 개발 Secret 및 정리 작업에 대한 접근이 거부되는지 검증한 뒤 서비스에 연결한다.
 
-Secret 선택 → 권한 → 주 구성원 추가에서 key-manager-runtime에 Secret Manager Secret Accessor를 부여한다. VM은 Application Default Credentials를 사용하며 서비스 계정 JSON key 파일은 만들지 않는다.
+[Google Cloud IAM](https://docs.cloud.google.com/secret-manager/docs/access-control) · [Secret Manager v1](https://docs.cloud.google.com/secret-manager/docs/reference/rpc/google.cloud.secretmanager.v1)
 
 ## HTTPS
 
-운영 도메인의 DNS A 레코드를 VM 고정 외부 IP로 연결한다. VM에서 Nginx와 Let's Encrypt 인증서를 설정한다. 인증서 자동 갱신과 만료 모니터링을 확인한다.
+승인된 진입 경로에 운영 도메인을 연결한다. 직접 공개 VM을 승인한 경우 DNS A 레코드를 고정 외부 IP로 연결한다. VM에서 Nginx와 Let's Encrypt 인증서를 설정한다. 인증서 자동 갱신과 만료 모니터링을 확인한다.
 
 ## 백업
 
 - Persistent Disk snapshot 정책 생성
 - PostgreSQL 논리 백업 주기 설정
-- 백업 파일을 VM 디스크와 다른 위치에 보관
+- 백업 파일을 승인된 별도 위치에 암호화해 보관하고 복구 담당자만 접근하도록 한다.
+- RPO·RTO와 백업 보존 기간을 확정한다. 보유한 복구 지점의 DB가 참조하는 Credential Secret 버전을 함께 보존한다.
 - 월 1회 복구 테스트
-- 백업 결과와 복구 결과 기록
+- 격리된 복구 환경에서 DB와 정확한 Secret 버전 참조, 읽기·복사, 감사 재개를 검증한다.
+- 백업 결과, 복구 시간과 확인한 복구 지점, 참조 검증 및 운영 전환 결정을 기록한다.

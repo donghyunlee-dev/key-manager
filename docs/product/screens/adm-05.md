@@ -18,3 +18,7 @@ related_phase: PH-USER-MANAGEMENT, PH-AUTH-LOGIN
 ## 규칙
 
 ADMIN만 접근할 수 있다. 잠금 해제·상태 변경 성공과 실패를 감사한다. IP 기반 제한 기능은 제공하지 않는다.
+
+## API 연결
+
+POST /admin/users/{id}/status, POST /admin/users/{id}/unlock · [API 계약](../api.md)

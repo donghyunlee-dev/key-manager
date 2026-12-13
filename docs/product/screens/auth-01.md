@@ -19,3 +19,7 @@ related_phase: PH-AUTH-LOGIN
 ## 검증
 
 정상 로그인, 잘못된 비밀번호, 비활성 사용자, 반복 실패 제한, 세션 회전을 검증한다.
+
+## API 연결
+
+POST /auth/login, GET /session · [API 계약](../api.md)

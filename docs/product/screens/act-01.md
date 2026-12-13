@@ -6,7 +6,7 @@ related_phase: PH-SEARCH-COPY
 
 ## 목적
 
-내 활동 이력 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+자신이 수행한 작업의 종류·시각·결과를 조회한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-SEARCH-COPY
-- API: 구현 전 API 문서에 연결
+- API: GET /me/activity · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

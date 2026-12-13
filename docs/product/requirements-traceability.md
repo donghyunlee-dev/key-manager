@@ -3,14 +3,19 @@
 | 요구사항 | 제품 문서 | 화면 | Phase | 검증 |
 |---|---|---|---|---|
 | 관리자 지정 사용자만 로그인 | prd, security | AUTH-01 | PH-AUTH-LOGIN | 정상·실패·비활성 로그인 |
-| 최초 로그인 비밀번호 변경 | prd | AUTH-02 | PH-AUTH-PASSWORD | 변경 전 접근 차단 |
-| 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUDIT-PASSWORD | 변경·세션 폐기 |
+| 최초 로그인 비밀번호 변경 | prd | AUTH-02 | PH-AUTH-PASSWORD | PWD-FORCED |
+| 메인 화면 비밀번호 변경 | prd | USR-02 | PH-AUTH-PASSWORD | PWD-SELF, PWD-AUDIT |
 | 모든 변경 시도 감사 | security | USR-02, ADM-04 | PH-AUDIT-PASSWORD | 성공·실패 audit |
 | Platform 1:N Credential | domain, database | PLT-03 | PH-PLATFORM, PH-CREDENTIAL | CRUD·삭제 제약 |
 | 개인 READ/WRITE 공유 | domain | CRD-04 | PH-PERMISSION | 우회·회수·마지막 WRITE |
 | Secret Manager 저장 | architecture, security | CRD-01, CRD-02 | PH-CREDENTIAL | DB 평문 부재 |
 | 검색·복사 | api, ui-ux | SRC-01, PLT-03 | PH-SEARCH-COPY | 권한 필터·감사 |
-| Soft Delete·복구 | database, api | ADM-07, ADM-08 | PH-USER-MANAGEMENT | 복구·권한 미복원 |
+| 관리자 전용 삭제·변경 이력 | DEC-AUTH-012, database, api | ADM-07, ADM-08, CRD-05, CRD-06 | PH-USER-MANAGEMENT, PH-CREDENTIAL | ADMIN 조회·일반 권한 차단·민감 필드 제외 |
+| Platform과 Credential 권한 분리 | DEC-ACL-001, DEC-ACL-002, domain-model | PLT-03, CRD-01, CRD-04 | PH-PLATFORM, PH-PERMISSION | PERM-MANAGE, PERM-LAST-WRITE |
+| Secret 부분 실패 조정 | DEC-CRD-001, architecture, database | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-REF, CRD-RETRY |
+| 서버 승인과 클립보드 완료 | DEC-CRD-002, api, ui-ux | PLT-03, SRC-01 | PH-SEARCH-COPY | COPY-AUDIT, COPY-CLIPBOARD |
+| 초기 관리자와 세션 수명주기 | DEC-AUTH-007, DEC-AUTH-008, DEC-AUTH-010 | AUTH-01, AUTH-02, ADM-05 | PH-AUTH-LOGIN, PH-AUTH-PASSWORD | AUTH-BOOTSTRAP, AUTH-LOCK, AUTH-SESSION |
+| 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단
 

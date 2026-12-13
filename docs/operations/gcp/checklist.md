@@ -19,7 +19,7 @@
 - [ ] Ubuntu 24.04 LTS 설치
 - [ ] balanced persistent disk 30GB
 - [ ] 고정 외부 IP 예약
-- [ ] HTTP·HTTPS만 공개
+- [ ] 승인된 도달 범위에만 HTTPS 및 필요한 HTTP 리디렉션 허용
 - [ ] SSH를 IAP 또는 관리자 IP로 제한
 - [ ] 8080·5432 외부 차단
 
@@ -32,7 +32,8 @@
 - [ ] Spring Boot Java 25 컨테이너 내부 8080
 - [ ] PostgreSQL 컨테이너 내부 5432
 - [ ] Flyway migration 실행
-- [ ] Secret Manager 연동
+- [ ] 런타임 OAuth scope와 환경별 Secret 읽기·생성·갱신·정리 권한 확인
+- [ ] 개발·운영 데이터와 런타임 계정 분리
 - [ ] .env와 Secret 원문이 Git에 없음
 
 ## HTTPS와 백업
@@ -43,18 +44,20 @@
 - [ ] Persistent Disk snapshot 정책
 - [ ] PostgreSQL logical backup
 - [ ] 다른 위치에 백업 보관
-- [ ] 복구 테스트
+- [ ] RPO·RTO 및 복구 지점의 Secret 버전 보존 확인
+- [ ] 별도 환경에서 DB 복구 후 Credential 접근·감사 검증
 
 ## 기능 검증
 
 - [ ] 로그인 성공·실패
 - [ ] 5회 실패 잠금
-- [ ] 관리자 잠금 해제
+- [ ] 관리자 잠금 해제와 초기 관리자 접근 복구
 - [ ] 관리자 비밀번호 초기화
 - [ ] 최초 로그인 비밀번호 변경
 - [ ] 일반 사용자 메뉴 숨김
 - [ ] 플랫폼 등록 및 동일 URL 알럿 후 저장
-- [ ] Credential 추가·복사
+- [ ] Credential 추가·공유·복사 및 회수 후 접근 차단
+- [ ] 저장 부분 실패와 재시도 결과 및 브라우저 복사 실패 검증
 - [ ] 관리자 이력 조회
 - [ ] 복구 API·버튼 없음
 - [ ] 이전 commit 또는 image 롤백 확인

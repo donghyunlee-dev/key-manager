@@ -19,3 +19,5 @@ phase_id: PH-INTEGRATION
 ## 설계 규칙
 
 SOLID, Clean Architecture, Package by Feature를 적용한다. Controller나 React Page에 업무 규칙을 직접 넣지 않는다.
+
+승인 SHA 빌드 및 HTTPS 검증과 DB·Secret 참조 복구를 통합 결과에 포함한다. DB 복구는 승인한 별도 환경에서 수행하고, 운영 배포 절차는 GCP Runbook을 따른다.

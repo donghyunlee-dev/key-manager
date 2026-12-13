@@ -6,7 +6,7 @@ related_phase: PH-CREDENTIAL
 
 ## 목적
 
-계정 수정 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+Credential WRITE 또는 ADMIN이 선택한 계정을 수정한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-CREDENTIAL
-- API: 구현 전 API 문서에 연결
+- API: GET /credentials/{id}/edit, PATCH /credentials/{id} · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

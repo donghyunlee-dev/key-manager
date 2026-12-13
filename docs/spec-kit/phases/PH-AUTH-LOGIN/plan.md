@@ -19,3 +19,5 @@ phase_id: PH-AUTH-LOGIN
 ## 설계 규칙
 
 SOLID, Clean Architecture, Package by Feature를 적용한다. Controller나 React Page에 업무 규칙을 직접 넣지 않는다.
+
+사용자 관리 Phase에 앞서 인증 검증에 필요한 초기 관리자 bootstrap과 잠금 복구 명령의 계약을 검증한다. 사용자 CRUD는 후속 Phase에서 구현한다. 배포용 초기 값은 승인된 런타임 입력을 사용하고 테스트 값은 실행 시 생성한다.

@@ -13,13 +13,13 @@
 
 1. GitHub master의 승인 commit 확인
 2. VM에서 소스 갱신
-3. Backend test와 Frontend build 확인
+3. 승인 커밋에 기록된 Gradle Wrapper·Java 25 백엔드 테스트와 잠금 파일 기반 프런트 빌드를 실행
 4. Docker image build
 5. PostgreSQL logical backup 실행
-6. Flyway migration 실행
+6. 이전 이미지의 마이그레이션 호환 여부를 기록하고 Flyway migration 실행
 7. 새 Compose container 기동
 8. health endpoint 확인
-9. Nginx를 통한 로그인·업무 smoke test
+9. 지정 테스트 계정·가상 Credential로 Nginx를 통한 로그인·업무 smoke test 후 테스트 데이터를 정리
 10. 이전 image를 롤백용으로 보존
 
 운영 Secret과 .env 원문은 Git pull 대상에 포함하지 않는다.
@@ -32,7 +32,7 @@
 - PostgreSQL backup 성공
 - Persistent Disk snapshot 상태
 - DB migration 영향
-- Secret Manager 권한
+- Secret Manager 환경별 읽기·생성·버전 추가·정리 권한 경계와 정확한 참조 버전 확인
 - VM 디스크 여유 공간
 
 ## 배포 후 확인
@@ -55,10 +55,18 @@
 2. 이전 commit checkout
 3. 이전 image 또는 jar로 Backend 재기동
 4. Flyway를 임의로 downgrade하지 않음
-5. 데이터 변경 배포는 backup 복구 가능성 먼저 검토
-6. health와 smoke test
+5. 이전 이미지가 새 스키마와 호환되면 앱만 복귀. 비호환 변경은 쓰기를 중단하고 승인된 복구 지점으로 DB를 복구하거나 수정 배포를 진행. DB 복구 시 복구 시점 이후 데이터 영향과 Secret 버전 가용성을 확인
+6. health·로그인·Credential 복사·감사 smoke test 후 사용자 트래픽 재개
 7. result 기록
 
 ## 운영 점검
 
 Ubuntu 보안 업데이트, Docker image 취약점, Nginx·Spring·PostgreSQL 로그 rotation, 디스크 사용량, CPU·메모리, 백업 성공 여부, TLS 인증서 만료일을 정기 확인한다.
+
+## 초기 관리자 접근 복구
+
+최초 운영 시작 시 승인된 초기 관리자 bootstrap을 실행하고 최초 변경 후 재로그인을 확인한다. Bootstrap은 기존 계정을 덮어쓰지 않는다. 다른 ADMIN이 없는 상태에서 초기 관리자 계정이 잠기면 운영 관리자와 승인 검토자가 복구를 승인한다. 앱의 제한된 운영 명령으로 지정 ADMIN의 잠금만 해제하고 성공·실패 이벤트와 요청 ID를 기록한다. 비밀번호 초기화가 함께 필요하면 별도 승인된 초기화 절차를 적용한다.
+
+## 배포 승인 증적
+
+승인 SHA와 이미지 식별자, 승인자·실행자, Gradle 테스트와 프런트 빌드 명령·결과, 적용한 Flyway 버전, 백업 가용성과 검증용 smoke test 결과를 기록한다. 운영값과 비밀은 기록에서 제외한다. Compose·Nginx·Flyway 설정과 명령은 구현된 저장소 자산을 기준으로 검증한다.

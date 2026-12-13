@@ -19,3 +19,7 @@ related_phase: PH-AUTH-PASSWORD
 ## 검증
 
 변경 강제, 정책 검증, 불일치, 감사 기록, 세션 폐기를 검증한다.
+
+## API 연결
+
+POST /auth/password/change, POST /auth/logout · [API 계약](../api.md)

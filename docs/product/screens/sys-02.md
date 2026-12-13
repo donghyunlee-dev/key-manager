@@ -6,7 +6,7 @@ related_phase: PH-INTEGRATION
 
 ## 목적
 
-일시적 장애·오류 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+일시 장애가 난 작업의 상태를 설명한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-INTEGRATION
-- API: 구현 전 API 문서에 연결
+- API: 공통 503 처리 · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

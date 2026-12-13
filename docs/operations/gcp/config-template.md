@@ -15,6 +15,10 @@
 | DB 이름 | keymanager | 기본 postgres DB 사용 금지 |
 | DB 사용자 | keymanager-app | postgres 관리자와 분리 |
 | 런타임 서비스 계정 | key-manager-runtime | Secret Manager 접근 |
+| 운영 진입 경로 | 승인 필요 | 네트워크 도달 범위, DNS, TLS |
+| 운영 RPO·RTO | 승인 필요 | 허용 손실과 서비스 복귀 시간 |
+| 백업 저장 위치·보존 기간 | 승인 필요 | 접근 주체와 Secret 버전 보존 범위 포함 |
+| Credential Secret 접두사 | km-prod-credential- | 개발 데이터와 리소스 접근을 분리 |
 | 운영 관리자 | 입력 필요 | GCP 운영 권한 |
 | 승인 검토자 | 입력 필요 | 운영 관리자와 동일 권한 |
 

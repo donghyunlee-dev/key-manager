@@ -2,97 +2,88 @@
 
 ## 공통 계약
 
-- Base path: `/api/v1`
-- JSON UTF-8, UUID, UTC
-- HttpSession Cookie: Secure, HttpOnly, SameSite
-- 변경·복사 POST는 CSRF와 Origin 검증
-- 민감 응답: `Cache-Control: no-store`
-- 오류 응답은 입력값·비밀번호·Secret을 반사하지 않음
-- 권한 없음과 대상 없음은 외부에서 구분하지 않음
-- 목록은 `{items,nextCursor}`, 기본 20건·최대 50건
+- Base path는 `/api/v1`이다. 본문은 JSON UTF-8, 식별자는 UUID, 응답 시간은 UTC ISO 8601이다. 생성은 201, 조회·본문이 있는 변경은 200, 본문이 없는 성공은 204로 반환한다.
+- 로그인 세션은 Secure, HttpOnly, SameSite=Lax의 host-only 쿠키를 사용한다. 인증된 POST·PUT·PATCH는 세션 CSRF 토큰과 동일 Origin을 검증한다. 로그인은 세션 토큰 없이 동일 Origin을 검증한다.
+- 인증·세션·복사 응답과 민감한 관리 응답은 `Cache-Control: no-store`를 적용한다. 오류 본문은 `{code,requestId,fieldErrors?}`이며 입력값이나 Secret을 반사하지 않는다.
+- 보호된 개별 리소스는 존재하지 않거나 행위 권한이 없으면 같은 404 응답을 사용한다. 관리자 전용 엔드포인트의 역할 실패, CSRF·Origin 실패 및 강제 변경 세션의 비허용 호출은 403이다.
+- 목록은 `{items,nextCursor}`, 기본 20건·최대 50건이다. 커서는 불투명하며 정렬·필터를 유지한다. 가시성과 검색 필터를 적용한 뒤 고유 ID를 타이브레이커로 사용한다.
+- Platform과 Credential 상세·변경 응답은 버전 기반 ETag를 제공한다. 수정·삭제 요청에 `If-Match`를 적용한다. 누락은 428, 불일치는 412다.
+- 생성 및 Credential 변경에는 클라이언트가 논리 작업별로 생성한 `Idempotency-Key`가 필요하다. 키는 사용자와 작업 경로 범위에서 처리한다. 같은 키의 완료 요청은 인증·행위 권한 확인 후 원래 결과를, 진행 중 요청은 `409 OPERATION_PENDING`을 반환한다. 최종 실패 또는 변경된 입력으로 새 작업을 제출할 때는 새 키를 사용한다. 응답이 유실되면 같은 키로 재전송하며, 이 재응답에서 리소스 버전은 최초 결과를 따른다. 저장한 재응답에는 비밀번호를 포함하지 않는다.
 
-## 인증
+## 인증과 세션
 
-### POST /auth/login
+| 메서드 및 경로 | 요청·응답 |
+|---|---|
+| POST /auth/login | `{loginId,password}` → `{user,role,mustChangePassword,csrfToken}`와 교체된 세션 쿠키. 일반 실패·비활성·잠금은 동일 401이다. 활성 계정의 연속 실패 5회에서 잠근다. |
+| GET /session | 인증 상태에서 `{user,role,mustChangePassword,csrfToken}`. 인증되지 않았거나 폐기된 세션은 401이다. |
+| POST /auth/password/change | 강제 변경 세션에서 `{newPassword,newPasswordConfirmation}`. 성공 시 해시 갱신, 강제 변경 해제, auth_version 증가, 감사와 세션 폐기 후 204. UI는 재로그인한다. |
+| POST /me/password | 일반 세션에서 `{currentPassword,newPassword,newPasswordConfirmation}`. 성공 시 같은 세션 폐기 규칙을 적용한다. |
+| POST /auth/logout | 현재 세션을 폐기하고 쿠키를 삭제한다. |
 
-요청: `{loginId,password}`
-
-성공: `{user,role,mustChangePassword,csrfToken}`
-
-5회 실패 시 사용자 계정을 잠그고 이후 로그인은 차단한다. IP 제한은 적용하지 않는다. 실패·잠금 이벤트를 감사한다.
-
-### GET /session
-
-현재 사용자, 역할, mustChangePassword, 잠금 여부, CSRF 토큰과 세션 상태를 반환한다.
-
-### POST /auth/password/change
-
-요청: `{currentPassword?,newPassword,newPasswordConfirmation}`
-
-최초·초기화 상태에서는 currentPassword를 생략할 수 있다. 성공 시 password_hash 갱신, mustChangePassword 해제, auth_version 증가, 모든 세션 폐기, 감사 기록 후 재로그인을 요구한다.
-
-### POST /me/password
-
-현재 비밀번호, 새 비밀번호, 확인을 요구한다. 성공·실패 시도 모두 감사한다.
-
-### POST /auth/logout
-
-현재 세션을 폐기한다.
+강제 변경 세션은 `GET /session`, `POST /auth/password/change`, `POST /auth/logout`만 호출할 수 있다. 보호 요청에서 사용자 활성 상태와 auth_version을 확인한다. 관리자 초기화, 비활성화, 역할 변경은 대상 세션을 무효화한다. 로그인 실패 잠금은 신규 로그인을 차단한다. 비밀번호 변경·초기화의 성공·실패를 감사한다.
 
 ## 사용자 관리
 
-관리자 메뉴와 모든 API는 ADMIN 역할을 요구한다.
+모든 경로는 ADMIN 전용이다. 개별 변경 요청은 요청 본문의 `reauthPassword`로 관리자의 현재 비밀번호를 다시 확인한다. 마지막 활성 ADMIN의 비활성화와 강등을 거절한다.
 
-- GET /admin/users
-- POST /admin/users: 신규 사용자는 기본 USER로 등록
-- PATCH /admin/users/{id}: 이름·ID·상태 수정
-- POST /admin/users/{id}/reset-password: 관리자 비밀번호 초기화
-- POST /admin/users/{id}/unlock: 로그인 잠금 해제
-- PUT /admin/users/{id}/role: USER↔ADMIN 역할 변경
-- POST /admin/users/{id}/status
+| 메서드 및 경로 | 요청·응답 |
+|---|---|
+| GET /admin/users | `q,status,role,cursor,limit` → 사용자 목록 |
+| POST /admin/users | `{name,loginId,initialPassword,initialPasswordConfirmation,reauthPassword}` → USER로 생성. 다음 로그인에서 비밀번호 변경을 강제한다. |
+| PATCH /admin/users/{id} | `{name?,loginId?,reauthPassword}` → 사용자 요약 |
+| POST /admin/users/{id}/reset-password | `{initialPassword,initialPasswordConfirmation,reauthPassword}` → 204. 다음 로그인에서 변경을 강제한다. |
+| POST /admin/users/{id}/unlock | `{reauthPassword}` → 실패 횟수와 잠금 시각을 초기화한다. |
+| PUT /admin/users/{id}/role | `{role,reauthPassword}` → 사용자 요약 |
+| POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약 |
 
-관리자 사용자 변경은 본인 재인증과 감사가 필요하다. 마지막 활성 ADMIN을 비활성화하거나 강등할 수 없다.
+사용자 요약은 `id,name,loginId,role,status,locked,mustChangePassword`를 포함하며 비밀번호 관련 값은 제외한다.
 
-## Platform·Credential
+## Platform과 Credential
 
-일반 사용자는 플랫폼 목록 조회·등록과 Credential 추가·복사 기능을 사용한다. 수정·삭제·플랫폼 관리 권한 부여는 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다.
+행위별 권한은 [도메인 권한표](domain-model.md)를 따른다. 작업별 현재 비밀번호 재확인은 아래에서 `reauthPassword`를 명시한 요청에 적용한다.
 
-- GET /platforms
-- POST /platforms
-- GET /platforms/{id}
-- PATCH /platforms/{id}
-- POST /platforms/{id}/delete
-- GET /platforms/{id}/permissions
-- PUT /platforms/{id}/permissions/{userId}: ADMIN이 MANAGE 권한 부여
-- POST /platforms/{id}/permissions/{userId}/revoke
-- GET /platforms/{id}/credentials
-- POST /platforms/{id}/credentials
-- GET /credentials/search
-- GET /credentials/{id}
-- GET /credentials/{id}/edit
-- PATCH /credentials/{id}
-- POST /credentials/{id}/delete
-- POST /credentials/{id}/copy
-- POST /credentials/{id}/launch
+| 메서드 및 경로 | 요청·응답 |
+|---|---|
+| GET /platforms | `q,cursor,limit` → Platform 요약 목록 |
+| GET /platforms/{id} | `{id,name,url,description,version}`과 ETag |
+| POST /platforms | `{name,url,description?,confirmDuplicate?}` → 생성된 Platform. 동일 정규화 URL 검사 및 저장을 같은 작업으로 직렬화한다. 동일 URL이 존재하고 확인이 없으면 저장 없이 `409 DUPLICATE_URL_CONFIRMATION_REQUIRED`. UI 확인 후 `confirmDuplicate:true`와 새 작업 키로 제출한다. |
+| PATCH /platforms/{id} | `{name?,url?,description?}`와 If-Match → 갱신된 Platform |
+| POST /platforms/{id}/delete | `{reauthPassword}`와 If-Match → 204. 활성 Credential이 있으면 409다. |
+| GET /platforms/{id}/permissions | `cursor,limit` → 현재 관리 권한 목록 |
+| PUT /platforms/{id}/permissions/{userId} | `{level:"MANAGE",reauthPassword}` → 현재 권한 |
+| POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
+| GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 읽을 수 있는 Credential 목록 |
+| POST /platforms/{id}/credentials | `{name,username,password,loginUrlOverride?,reauthPassword}` → 생성된 Credential. 생성자 WRITE는 같은 DB 커밋에서 반영한다. |
+| GET /credentials/search | `q,platformId?,cursor,limit` → 이름과 Platform 기준의 권한 적용 검색 |
+| GET /credentials/{id} | Credential 요약과 ETag |
+| GET /credentials/{id}/edit | WRITE 또는 ADMIN. Credential 요약과 ETag |
+| PATCH /credentials/{id} | `{name?,username?,password?,loginUrlOverride?,reauthPassword}`와 If-Match → 수정된 Credential. 생략한 Secret 필드는 기존 값을 유지한다. `loginUrlOverride:null`은 기본 URL로 되돌린다. |
+| POST /credentials/{id}/delete | `{reauthPassword}`와 If-Match → 204 |
+| POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
+| POST /credentials/{id}/launch | 본문 없음 → `{url}` |
+| GET /credentials/{id}/permissions | `cursor,limit` → 현재 Credential 권한 |
+| PUT /credentials/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 적용된 권한 |
+| POST /credentials/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
 
-Platform 생성 시 동일 URL이 있어도 서버는 저장을 차단하지 않는다. 기존 URL이 있으면 중복 여부를 응답에 포함하고, frontend는 사용자 확인 알럿을 표시한다. 사용자가 확인하면 저장 요청을 완료한다. Platform 식별자는 자동 생성 ID를 사용한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
+Credential 요약은 `id,platformId,name,loginUrlOverride,version`을 포함한다. 사용자명과 비밀번호는 각각 명시적인 복사 요청에서만 반환한다. Secret ID·버전은 내부 값이다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키의 정규화는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 승인된 URL을 응답으로 전달하고 브라우저에서 연다.
 
-## 관리자 이력·감사
+복사 요청은 권한 확인, 정확한 Secret 버전 조회, 서버 감사 기록 순서로 처리한다. 감사 커밋 후에만 `{value}`를 반환한다. 감사 이벤트의 성공은 서버의 전달 승인이다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
 
-- GET /admin/audit
-- GET /admin/deleted
-- GET /admin/users/{id}/history
-- GET /admin/credentials/{id}/history
-- GET /admin/platforms/{id}/history
+## 이력과 감사
 
-이력 API는 ADMIN만 접근하며, 과거 변경 내용과 변경자·변경 시각을 조회하는 용도다. 복구 API는 제공하지 않는다.
+아래 목록은 커서 계약을 따르며 응답에는 승인된 변경 필드와 `action,outcome,actor,target,requestId,createdAt`를 포함한다. Credential·Platform·User 과거 상태는 ADMIN 전용이며 허용 필드의 변경 전후 값만 조회한다.
 
-## Permission
+| 메서드 및 경로 | 범위 |
+|---|---|
+| GET /admin/audit | ADMIN 전체 감사. `action,outcome,actorUserId,from,to,cursor,limit` |
+| GET /admin/deleted | ADMIN 삭제된 Platform·Credential. `type,from,to,cursor,limit` |
+| GET /admin/users/{id}/history | ADMIN 사용자 상태·역할·기본 정보 변경 이력 |
+| GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 사용·공유 이벤트는 해당 Credential로 필터링한 감사 조회를 사용한다. |
+| GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
+| GET /me/activity | 호출자 자신의 작업 유형·시각·결과만 반환한다. 리소스 과거 값은 제외한다. |
 
-- GET /credentials/{id}/permissions
-- PUT /credentials/{id}/permissions/{userId}
-- POST /credentials/{id}/permissions/{userId}/revoke
+`GET /admin/audit`는 `credentialId` 필터도 지원한다. 복구 API는 제공하지 않는다.
 
-## 상태 코드
+## 실패 응답
 
-400 입력 오류, 401 인증 실패, 403 CSRF·역할·권한, 404 대상 없음, 409 업무 충돌, 412 버전 불일치, 428 If-Match 누락, 429 제한, 503 Secret·DB·감사 실패.
+400 입력 오류, 401 세션·로그인 실패, 403 역할·강제 변경·CSRF·Origin 또는 재인증 실패, 404 보호 리소스 접근 불가, 409 업무 충돌, 412 버전 불일치, 428 버전 헤더 누락, 503 DB·Secret·감사 의존성 실패. 이용자에게는 구조화한 오류 코드와 요청 ID를 반환한다.

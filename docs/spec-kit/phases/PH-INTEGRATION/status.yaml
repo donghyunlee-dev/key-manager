@@ -7,7 +7,15 @@ started_at: null
 completed_at: null
 updated_at: 2026-12-13
 depends_on:
-  - 전체 MVP
+  - PH-AUTH-LOGIN
+  - PH-AUTH-PASSWORD
+  - PH-AUDIT-PASSWORD
+  - PH-USER-MANAGEMENT
+  - PH-PLATFORM
+  - PH-CREDENTIAL
+  - PH-PERMISSION
+  - PH-SEARCH-COPY
+  - PH-FRONTEND-SHELL
 related_screens:
   - 전체 MVP
 deliverable: E2E, 보안 검수, 운영 전 체크

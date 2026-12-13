@@ -19,13 +19,13 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 ## 초기 관리자 데이터
 
-사용자가 전달하는 이름·일반 이니셜 계정 ID·초기 비밀번호를 사용해 테스트용 관리자 1건을 생성한다. 초기 비밀번호는 해시화하여 저장하고 must_change_password=true로 설정한다. 원문 계정 정보는 Git, 문서, 애플리케이션 로그, 이미지에 기록하지 않는다.
+최초 배포 시 운영자가 승인한 이름·로그인 ID·일회성 초기 비밀번호를 런타임으로 받아 bootstrap에서 관리자 1건을 생성한다. 테스트에서는 별도의 테스트 계정을 사용한다. 동일 초기화의 재실행은 기존 계정의 역할·비밀번호를 덮어쓰지 않는다. 초기 관리자가 잠기면 승인된 운영 복구 명령으로 해당 ADMIN만 잠금 해제하고 감사한다. 초기 비밀번호는 해시화하여 저장하고 must_change_password=true로 설정한다. 원문 계정 정보는 Git, 문서, 애플리케이션 로그, 이미지에 기록하지 않는다.
 
 ## platform
 
 `id, name, url, description, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
 
-활성 Platform만 일반 목록에 노출한다. 활성 Credential이 있으면 삭제를 거부한다.
+활성 Platform만 일반 목록에 노출한다. 이름·URL만 필수이며 설명은 비워둘 수 있다. 정규화 URL을 검색할 수 있는 비고유 인덱스를 둔다. 동일 키의 확인·생성은 직렬화한다. 활성 Credential이 있으면 삭제를 거부한다.
 
 ## platform_permission
 
@@ -43,11 +43,11 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 `credential_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-활성 권한은 revoked_at이 null인 행이다. 마지막 활성 WRITE 회수는 보호한다.
+활성 권한은 revoked_at이 null이고 대상 사용자가 ACTIVE인 행이다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 활성 Credential의 마지막 활성 WRITE를 잃게 만드는 회수·강등·사용자 비활성화를 직렬화하여 차단한다.
 
 ## credential_history
 
-변경 필드와 메타데이터만 JSONB로 보존한다. 비밀번호와 Secret payload는 저장하지 않는다. `credential_id, version` unique.
+허용한 변경 필드와 전후 메타데이터만 JSONB로 보존한다. `credential_id, version` unique. 허용 필드는 이름, Platform ID, 로그인 URL 재정의, 삭제 상태다. 비밀번호·사용자명·Secret 참조 및 payload는 이력에 저장하지 않는다.
 
 ## audit_log
 
@@ -58,3 +58,13 @@ append-only를 원칙으로 하며 runtime role의 UPDATE·DELETE를 금지한�
 ## 인덱스
 
 활성 Credential platform_id, 활성 permission user_id·credential_id, audit actor·created_at, audit credential·created_at, history credential·version, 활성 별칭 partial unique index를 생성한다.
+
+## Platform·사용자 변경 이력
+
+`platform_history`와 `user_history`는 ID, 대상 ID, 변경자, 변경 시각, request_id와 허용 필드의 변경 전후 값을 보존한다. Platform은 이름·URL·설명·삭제 상태, 사용자는 표시 이름·로그인 ID·역할·활성 상태를 대상으로 한다. Credential·Platform 삭제 목록은 각 원본의 삭제 메타데이터에서 조회한다. 사용자 이력에는 비활성화 및 재활성화가 포함된다.
+
+## 쓰기 작업과 감사
+
+`write_operation`은 호출자·작업 유형 및 대상·idempotency_key의 고유 조합, 작업 상태, 관련 공개 응답 메타데이터, 예상 DB 버전, Secret 리소스·관측한 버전 번호, 요청 ID와 타임스탬프를 저장한다. 초기화 시 발급한 Credential ID는 재사용한다. 비밀번호·원문 요청 본문은 저장하지 않는다. 한 Credential에서 미확정 Secret 쓰기는 하나만 처리한다.
+
+익명 로그인 실패 감사의 actor_user_id는 null을 허용한다. 결과·요청 ID·이벤트 종류로 추적하며 제출된 인증 정보를 저장하지 않는다. 권한·사용자 상태 변경과 마지막 ADMIN/WRITE 보호는 같은 트랜잭션에서 확인하고 적용한다.

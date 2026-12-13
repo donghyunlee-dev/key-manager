@@ -6,7 +6,7 @@ related_phase: PH-PLATFORM
 
 ## 목적
 
-플랫폼 상세·계정 목록 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+활성 Platform과 볼 수 있는 Credential을 표시한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-PLATFORM
-- API: 구현 전 API 문서에 연결
+- API: GET /platforms/{id}, GET /platforms/{id}/credentials, POST /credentials/{id}/copy, POST /credentials/{id}/launch, /platforms/{id}/permissions 관리 경로 · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

@@ -6,11 +6,11 @@ related_phase: PH-USER-MANAGEMENT
 
 ## 목적
 
-사용자 수정 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+ADMIN이 대상 사용자의 이름·로그인 ID 또는 역할을 수정한다.
 
 ## 구성
 
-실제 업무 데이터, 권한에 따른 작업, 로딩·빈 상태·오류 상태를 제공한다. Tailwind CSS 로컬 컴포넌트를 사용하며 아이콘에는 접근 가능한 이름과 Tooltip을 제공한다.
+이름·로그인 ID 변경과 역할 변경은 별도 동작으로 제출한다. 각 동작은 본인 재인증을 요구하며 마지막 활성 ADMIN의 강등을 거절한다.
 
 ## 규칙
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-USER-MANAGEMENT
-- API: 구현 전 API 문서에 연결
+- API: PATCH /admin/users/{id}, PUT /admin/users/{id}/role · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

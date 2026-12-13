@@ -2,12 +2,12 @@
 
 ## 사용자 인증
 
-BCrypt 해시를 사용하고 비밀번호 원문은 저장하지 않는다. 비밀번호는 8자리 이상이며 문자·숫자·특수문자를 각각 하나 이상 포함한다. 로그인 실패가 5회 누적되면 계정을 잠금 처리한다. IP 기반 제한은 사용하지 않는다.
+BCrypt 해시를 사용하고 비밀번호 원문은 저장하지 않는다. 비밀번호는 8자리 이상이며 문자·숫자·특수문자를 각각 하나 이상 포함한다. 활성 계정의 로그인 실패가 연속 5회 누적되면 계정을 잠금 처리한다. IP 기반 제한은 사용하지 않는다.
 
 ## VM 보안
 
 - Ubuntu LTS 보안 업데이트를 정기 적용한다.
-- 외부 공개 포트는 80·443만 허용한다.
+- 승인된 진입 경로의 HTTPS와 필요한 HTTP 통신만 허용한다.
 - SSH는 IAP 또는 승인된 관리자 IP만 허용한다.
 - PostgreSQL과 Spring Boot 포트는 외부에 노출하지 않는다.
 - Docker socket을 애플리케이션 컨테이너에 마운트하지 않는다.
@@ -15,11 +15,11 @@ BCrypt 해시를 사용하고 비밀번호 원문은 저장하지 않는다. 비
 
 ## 세션
 
-세션 idle timeout은 30분이다. 비밀번호 변경·초기화·사용자 비활성화·auth_version 변경 시 대상 세션을 무효화한다.
+세션 idle timeout은 30분이다. 인증 성공 시 세션 ID를 교체한다. 비밀번호 변경·초기화·사용자 비활성화·역할 및 auth_version 변경 시 대상 세션을 무효화한다. 강제 변경 세션의 허용 경로는 API 계약을 따른다.
 
 ## Secret Manager
 
-VM runtime 서비스 계정에 Secret Manager Secret Accessor를 필요한 Secret 단위로 부여한다. DB 비밀번호, Spring session secret, 외부 Credential Secret은 Secret Manager에서 읽고 Git·이미지·VM 환경 파일에 평문으로 저장하지 않는다. JSON key 파일은 만들지 않는다.
+런타임과 운영 정리의 권한을 분리한다. 런타임은 지정된 운영 설정과 Credential의 값을 읽고 Credential Secret을 생성·갱신한다. 운영 정리 주체는 보존 정책을 충족한 버전만 처리한다. Google Cloud의 최소 권한 범위와 프로젝트 단위 생성 권한은 GCP 설정 Runbook을 따른다. 비밀값은 Git·이미지·VM 환경 파일에 평문으로 저장하지 않는다. 서비스 계정 JSON key는 만들지 않는다.
 
 ## 감사
 
@@ -28,3 +28,7 @@ VM runtime 서비스 계정에 Secret Manager Secret Accessor를 필요한 Secre
 ## 백업
 
 PostgreSQL 논리 백업을 VM 디스크와 다른 위치에 보관하고 Persistent Disk snapshot을 운영한다. 애플리케이션 복구 메뉴는 제공하지 않으며 장애 복구 목적의 운영 절차로만 수행한다.
+
+## Credential 복사와 감사 실패
+
+복사 응답은 권한 확인 후 요청한 값 하나에 한정한다. 브라우저 저장소·DOM·전역 상태·서비스 워커 캐시·분석 도구에 복사값을 남기지 않는다. 서버의 감사 성공은 값 전달 승인 시점이다. 시스템 클립보드에는 값이 들어가며 브라우저 외부의 클립보드 보존은 앱의 제어 범위 밖이다. 감사 커밋에 실패하면 값 반환을 거부한다. 다른 Credential 조회·편집·이력에는 Secret payload가 포함되지 않는다.

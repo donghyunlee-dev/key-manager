@@ -15,3 +15,7 @@ ADMIN만 메뉴와 API에 접근할 수 있다. 일반 사용자는 본인이 �
 ## 표시 범위
 
 누가, 언제, 어떤 작업을 수행했는지 표시한다. Secret 원문·비밀번호·토큰은 표시하지 않는다.
+
+## API 연결
+
+GET /admin/audit (credentialId 필터) · [API 계약](../api.md)

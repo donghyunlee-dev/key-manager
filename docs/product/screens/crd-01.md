@@ -6,7 +6,7 @@ related_phase: PH-CREDENTIAL
 
 ## 목적
 
-계정 등록 업무를 제품 초안의 권한과 보안 규칙에 맞게 수행한다.
+활성 사용자가 활성 Platform에 Credential을 추가한다.
 
 ## 구성
 
@@ -23,6 +23,6 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 추적
 
 - Phase: PH-CREDENTIAL
-- API: 구현 전 API 문서에 연결
+- API: POST /platforms/{id}/credentials · [API 계약](../api.md)
 - Test: Phase의 test.md에 연결
 - Result: Phase의 result.md에 기록

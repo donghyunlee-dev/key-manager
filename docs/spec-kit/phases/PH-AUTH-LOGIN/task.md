@@ -11,3 +11,5 @@ phase_id: PH-AUTH-LOGIN
 - [ ] TASK-PH-AUTH-LOGIN-SECURITY: 민감값·권한 우회 검증
 - [ ] TASK-PH-AUTH-LOGIN-VERIFY: 전체 테스트 실행
 - [ ] TASK-PH-AUTH-LOGIN-RESULT: result.md와 status.yaml 갱신
+
+- [ ] TASK-PH-AUTH-LOGIN-BOOTSTRAP · 초기 관리자 생성·재실행·복구를 AUTH-BOOTSTRAP 및 AUTH-LOCK 기준으로 검증
