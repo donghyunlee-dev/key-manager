@@ -2,7 +2,32 @@
 
 ## 공통
 
-PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사용한다. 물리 삭제 cascade를 금지한다.
+운영 기준은 PostgreSQL `vault` 스키마이다. UUID PK, UTC 타임스탬프, snake_case와 Flyway를 사용한다. 플랫폼·계정 삭제는 소프트 삭제로 처리한다. H2는 로컬 빠른 검증에 사용한다.
+
+## 환경과 접속 기준
+
+| 프로필 | DB | Flyway 위치 | 검증 목적 |
+|---|---|---|---|
+| `local`, `test` | H2 메모리 DB. 테스트는 실행 단위로 격리 | `classpath:db/migration/h2` | 가벼운 기동, 로그인·조회·저장과 기본 제약 |
+| `postgres-test` | 운영과 같은 PostgreSQL 메이저 버전의 일회용 DB | `classpath:db/migration/postgresql` | 운영용 DDL, 인덱스, 동시성, 업그레이드, 권한 |
+| `prod` | GCP 환경의 지정 PostgreSQL DB 내 `vault` | 배포 작업이 `classpath:db/migration/postgresql` 적용 | 실제 운영 |
+
+H2의 PostgreSQL 호환 모드는 일부 동작을 맞추는 데 사용한다. 운영 SQL·잠금 의미의 최종 기준은 실제 PostgreSQL 검증이다. 로컬 JDBC URL은 `jdbc:h2:mem:keymanager;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH` 형식이다. 테스트는 DB 이름을 분리하고 각 실행에서 Flyway로 초기화한다. H2 엔진은 Gradle의 로컬 개발·테스트 의존성에 두고 운영 실행 패키지에서는 제외한다. PostgreSQL JDBC 드라이버와 `org.flywaydb:flyway-database-postgresql`은 PostgreSQL 실행·검증·마이그레이션 경로에 포함한다. [H2 호환 모드](https://h2database.com/html/features.html#compatibility) · [Spring Boot Flyway 초기화](https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool.flyway)
+
+## Flyway 마이그레이션
+
+두 DB의 SQL을 `backend/src/main/resources/db/migration/h2/`와 `backend/src/main/resources/db/migration/postgresql/`로 분리한다. 같은 제품 스키마 변경은 같은 `Vn__설명.sql` 버전으로 양쪽에 반영한다. 예를 들어 첫 인증 단계의 사용자·감사 테이블은 두 경로에 `V1__create_users_and_audit.sql`로 둔다. DB별 체크섬은 각 DB의 이력에서 검증한다.
+
+- 프로필은 해당 DB 디렉터리 하나만 선택한다. Hibernate 사용 시 운영과 검증에서 `ddl-auto=validate`로 매핑을 확인하고 Flyway가 DDL을 관리한다.
+- 기본 대상과 이력 스키마는 `vault`다. `local`·`test`는 Flyway가 생성하고, `postgres-test`는 일회용 대상에 운영과 같은 방식으로 빈 스키마를 준비한다. 운영은 DBA가 먼저 만든 `vault`를 사용하고 Flyway 자동 스키마 생성은 끈다.
+- 적용한 버전 파일은 고정하고 변경은 다음 버전으로 추가한다. H2 데이터·이력을 PostgreSQL로 복사하는 단계는 두지 않는다. H2와 PostgreSQL의 논리 테이블·필드·제약은 일치시키며 물리 SQL과 타입은 DB에 맞춰 작성한다.
+- PostgreSQL의 `jsonb`, `timestamptz`, 활성 행 부분 유일 인덱스, 트랜잭션 잠금과 스키마 권한은 PostgreSQL 경로에서 구현하고 검증한다. H2는 JSON·타임존 포함 타임스탬프 등 대응 타입과 기본 제약을 사용한다. H2에서 재현하기 어려운 동시성·부분 인덱스 조건의 합격 여부는 PostgreSQL 테스트에서 판정한다.
+
+[Spring Boot Flyway 속성](https://docs.spring.io/spring-boot/appendix/application-properties/) · [Flyway 검증](https://documentation.red-gate.com/flyway/reference/commands/validate)
+
+## GCP PostgreSQL 적용
+
+운영 PostgreSQL의 지정 DB 안에 `vault`를 한 번 준비한다. `keymanager-migrator`가 `vault`를 소유하고 배포 작업으로 Flyway를 실행한다. `keymanager-app`에는 `vault`의 스키마 USAGE와 테이블별 필요한 데이터 권한을 부여한다. 앱 런타임은 DDL·감사 이력 수정 권한을 갖지 않는다. 애플리케이션 매핑은 `vault`를 명시한다. JPA를 사용할 경우 Hibernate 기본 스키마를 `vault`로 설정하고 직접 작성한 SQL도 해당 스키마로 한정한다. DB와 다른 스키마는 기존 설정을 사용한다. [PostgreSQL 스키마와 권한](https://www.postgresql.org/docs/18/ddl-schemas.html) · [GCP 초기 설정](../operations/gcp/setup-runbook.md#postgresql) · [배포 Runbook](../operations/gcp/deployment-runbook.md)
 
 ## users
 

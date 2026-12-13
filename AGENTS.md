@@ -21,7 +21,7 @@
 - Frontend: React JavaScript, Vite
 - UI: Tailwind CSS와 로컬 공통 컴포넌트
 - UI 라이브러리: @windsoft/ui 사용 금지
-- Database: PostgreSQL, Flyway
+- Database: 로컬 빠른 테스트는 H2, PostgreSQL 통합 검증과 GCP 운영은 PostgreSQL `vault` 스키마를 사용한다. Flyway SQL은 DB별 경로에 구성한다.
 - 설계: SOLID, Clean Architecture, Package by Feature
 - 개발: TDD, 명시적인 계약, 최소한의 추상화
 

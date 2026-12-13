@@ -11,11 +11,11 @@ status: ready
 
 - 관련 화면: AUTH-01
 - 선행 Phase: 없음
-- 산출물: Gradle Wrapper·로컬 PostgreSQL·Flyway 기반, 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
+- 산출물: Gradle Wrapper·로컬 H2·DB별 Flyway 기반, 로그인 API, 세션 정책, 실패 제한, 초기 관리자 부트스트랩·잠금 복구, 보안 테스트
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 
-구현 시작 기준과 실행 명령은 [개발 착수와 로컬 실행 기준](../../../product/development-readiness.md)을 따른다. AUTH-01 사용자 화면은 PH-FRONTEND-SHELL에서 연결하며, 이 Phase는 서버 요청과 응답을 검증한다.
+H2 빠른 테스트와 PostgreSQL의 첫 `vault` 마이그레이션 검증 경로를 제공한다. 구현 시작 기준과 실행 명령은 [개발 착수와 로컬 실행 기준](../../../product/development-readiness.md)을 따른다. AUTH-01 사용자 화면은 PH-FRONTEND-SHELL에서 연결하며, 이 Phase는 서버 요청과 응답을 검증한다.
 
 ## 입력 계약
 

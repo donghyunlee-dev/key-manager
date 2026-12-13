@@ -39,8 +39,9 @@ Cloud Run은 scale-to-zero 장점이 있지만 Cloud SQL이 별도 상시 비용
 | 대상 | 구현 시 제공할 기준 |
 |---|---|
 | 백엔드 | `backend/`의 Java 25 Spring Boot 프로젝트와 Gradle Wrapper. `backend/`에서 `./gradlew test` 또는 Windows의 `.\gradlew.bat test`로 검증한다. |
-| 로컬 PostgreSQL | 루트 `compose.local.yaml`의 `db` 서비스. `docker compose -f compose.local.yaml up -d db`로 시작한다. Flyway를 실행하고 로컬·자동 검증은 운영 DB와 분리한다. |
-| 로컬 앱 | `backend/`에서 `./gradlew bootRun --args="--spring.profiles.active=local"` 또는 Windows의 `.\gradlew.bat bootRun --args="--spring.profiles.active=local"`로 실행한다. DB 접속과 초기 관리자 입력값은 시작 시 주입한다. |
+| 로컬 H2 | `local`과 `test`는 H2 메모리 DB에서 H2용 Flyway SQL을 실행한다. 기본 개발·테스트는 Docker와 GCP 자격 증명 없이 실행한다. |
+| PostgreSQL 검증 | 루트 `compose.local.yaml`의 일회용 `db` 서비스를 `docker compose -f compose.local.yaml up -d db`로 띄우고 `backend/`의 `./gradlew postgresIntegrationTest` 또는 Windows의 `.\gradlew.bat postgresIntegrationTest`를 실행한다. 운영용 PostgreSQL 마이그레이션을 검증한다. |
+| 로컬 앱 | `backend/`에서 `./gradlew bootRun --args="--spring.profiles.active=local"` 또는 Windows의 `.\gradlew.bat bootRun --args="--spring.profiles.active=local"`로 실행한다. 로컬 DB는 H2를 사용하고 초기 관리자 테스트 입력값은 시작 시 주입한다. |
 | 프런트엔드 | PH-FRONTEND-SHELL에서 `frontend/`, npm 잠금 파일, `npm ci`와 `npm run build` 경로를 제공한다. |
 | 로컬 Secret | 운영 접두사·비밀번호·GCP 키 없이 임시 값을 실행 시 생성한다. Credential 저장을 구현하는 Phase의 자동 검증에는 Secret 포트 대역을 사용한다. |
 
@@ -48,4 +49,4 @@ Java 25를 지원하는 안정 버전을 선택하고 Gradle Wrapper·의존성 
 
 ## 운영 승인
 
-GCP 프로젝트·결제, VM 사양·리전·도메인과 운영 Secret 권한은 운영 구성과 배포 승인 단계에서 확정한다. 첫 로컬 개발은 로컬 PostgreSQL과 테스트 입력으로 진행한다. 운영 배포 전에 승인 커밋 재현성, 초기 관리자 접근 복구, DB 복구 후 Secret 참조 가용성을 검증한다. [미확정 정책 목록](open-decisions.md)
+GCP 프로젝트·결제, VM 사양·리전·도메인과 운영 Secret 권한은 운영 구성과 배포 승인 단계에서 확정한다. 첫 로컬 개발은 H2와 테스트 입력으로 진행한다. 운영 승인 전에 실제 PostgreSQL의 빈 스키마 설치와 이전 버전에서의 업그레이드를 모두 검증한다. GCP 지정 DB에는 PostgreSQL용 스크립트를 `vault`에 적용한다. 운영 배포 전에 승인 커밋 재현성, 초기 관리자 접근 복구, DB 복구 후 Secret 참조 가용성을 검증한다. [미확정 정책 목록](open-decisions.md)

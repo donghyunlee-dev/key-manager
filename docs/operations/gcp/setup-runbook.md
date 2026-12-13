@@ -108,22 +108,32 @@ Nginx만 외부 80·443을 listen한다.
 
 ## PostgreSQL
 
-Docker volume으로 PostgreSQL 데이터를 보존한다.
+기존 GCP 운영 구성의 PostgreSQL에서 승인된 대상 DB에 접속한다. 기본 대상 DB 이름은 `keymanager`이며, 실제 지정된 이름으로 확인한다. VM에서 직접 운영하는 PostgreSQL은 Docker volume으로 유지하고 외부에 5432를 공개하지 않는다.
 
-- DB: keymanager
-- 사용자: keymanager-app
-- 외부 포트 공개: 금지
-- schema: Flyway가 관리
-- backup: pg_dump를 별도 위치에 주기 저장
-- PostgreSQL 최초 초기화 시 운영 DB 암호를 Secret Manager에서 승인된 시작 프로세스로 읽어 컨테이너의 제한된 임시 메모리 파일로 전달한다. 파일은 초기화 후 제거한다. 애플리케이션 접속 역할과 migration·복구 역할을 분리한다. 기존 volume 재사용 시 초기화 값을 다시 적용하지 않으며 비밀번호 변경은 별도 절차로 수행한다.
+### vault 스키마 최초 준비
+
+1. DBA가 승인된 DB 이름, 서버, 접속 역할을 확인한다.
+2. `keymanager-migrator`와 `keymanager-app` 역할을 준비한다. 마이그레이션 역할의 비밀번호는 배포 주체가 전달하고, 앱 실행 프로세스에는 앱 역할의 설정을 전달한다.
+3. 새 대상이라면 DBA가 `vault` 스키마를 만든다. 아래는 예시 역할명이며 대상 DB에 접속한 상태에서 한 번 실행한다.
+
+```sql
+CREATE SCHEMA vault AUTHORIZATION "keymanager-migrator";
+GRANT USAGE ON SCHEMA vault TO "keymanager-app";
+```
+
+4. 이미 `vault`가 있으면 소유자와 Key Manager의 `vault.flyway_schema_history` 존재 여부를 먼저 확인한다. Key Manager가 관리 중인 스키마는 이력을 검증한 뒤 다음 버전부터 적용한다. 이력 없이 객체가 있는 스키마는 담당자가 확인한 뒤 편입 여부를 정한다.
+5. PostgreSQL용 마이그레이션에 새 테이블·시퀀스별 앱 역할의 목적별 권한을 반영한다. 테스트 환경도 동일 이름의 역할을 준비하고 같은 SQL을 적용한다. `audit_log`에는 앱의 조회·추가만 허용한다. 다른 스키마 및 Flyway 이력 테이블에는 앱 쓰기 권한을 주지 않는다.
+
+기존 Docker volume을 사용하면 PostgreSQL 초기 비밀번호 설정을 다시 적용하지 않는다. 새 인스턴스를 초기화하는 경우에도 운영 DB 암호는 승인된 시작 과정으로 주입한다. 백업과 마이그레이션은 [배포 Runbook](deployment-runbook.md)을 따른다. [PostgreSQL CREATE SCHEMA](https://www.postgresql.org/docs/18/sql-createschema.html) · [스키마 권한](https://www.postgresql.org/docs/18/ddl-schemas.html)
 
 ## Secret Manager
 
-운영 설정 Secret ID는 `km-prod-db-password`와 초기 비밀번호 접미사를 위한 `km-prod-initial-password-suffix`, Credential ID는 `km-prod-credential-<uuid>` 형식을 사용한다. 개발용은 별도 DB·런타임 계정과 `km-dev-` 접두사를 사용한다. 저장 경로는 Cloud 리소스 이름으로 조합하고 Secret ID 자체에는 슬래시를 사용하지 않는다.
+앱 런타임 설정 Secret ID는 `km-prod-db-password`와 `km-prod-initial-password-suffix`다. 배포 주체 전용 DB 마이그레이션 자격 증명은 `km-prod-db-migrator-password`로 구분한다. Credential ID는 `km-prod-credential-<uuid>` 형식을 사용한다. 개발용은 별도 DB·런타임 계정과 `km-dev-` 접두사를 사용한다. 저장 경로는 Cloud 리소스 이름으로 조합하고 Secret ID 자체에는 슬래시를 사용하지 않는다.
 
 | 작업 | 주체 | 권한 범위 |
 |---|---|---|
 | 기동·사용자 초기화에 필요한 운영 설정 읽기 | VM 런타임 | DB와 초기 비밀번호 접미사 설정 Secret의 `secretmanager.versions.access` |
+| PostgreSQL 마이그레이션 암호 읽기 | 승인된 배포 주체 | 마이그레이션 자격 증명 Secret의 읽기 권한 |
 | Credential Secret 생성 | VM 런타임 | 프로젝트의 `secretmanager.secrets.create`만 포함한 커스텀 역할. 생성 권한은 새 Secret의 상위 프로젝트에 적용되므로 접두사 조건으로 대체할 수 없다. |
 | Credential 버전 추가·조회·조정 메타데이터 | VM 런타임 | 해당 환경 Credential 리소스만 대상으로 `secretmanager.versions.add`, `secretmanager.versions.access`, `secretmanager.versions.get`, `secretmanager.versions.list` |
 | 보존 기간이 지난 버전 정리 | 지정 운영 주체 | 승인된 대상에 한해 버전 비활성화·폐기 권한 |
@@ -139,7 +149,7 @@ Credential 범위는 리소스 유형과 환경 접두사를 확인하는 IAM Co
 ## 백업
 
 - Persistent Disk snapshot 정책 생성
-- PostgreSQL 논리 백업 주기 설정
+- 승인된 PostgreSQL 논리 백업 주기를 설정하고 공유 DB에서는 Key Manager의 `vault` 논리 백업을 별도로 관리
 - 백업 파일을 승인된 별도 위치에 암호화해 보관하고 복구 담당자만 접근하도록 한다.
 - RPO·RTO와 백업 보존 기간을 확정한다. 보유한 복구 지점의 DB가 참조하는 Credential Secret 버전을 함께 보존한다.
 - 월 1회 복구 테스트

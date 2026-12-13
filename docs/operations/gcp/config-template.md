@@ -12,8 +12,10 @@
 | 머신 타입 | e2-small | 2 GiB, 부족하면 e2-medium |
 | 부팅 디스크 | 30GB balanced persistent disk | OS·Docker·DB 저장 |
 | 운영 도메인 | 입력 필요 | HTTPS 인증서에 사용 |
-| DB 이름 | keymanager | 기본 postgres DB 사용 금지 |
-| DB 사용자 | keymanager-app | postgres 관리자와 분리 |
+| 대상 PostgreSQL DB | keymanager 또는 승인된 기존 DB | 배포 전 서버와 DB 이름을 확인 |
+| 애플리케이션 스키마 | vault | DB 내부 전용 스키마와 Flyway 이력 위치 |
+| 마이그레이션 역할 | keymanager-migrator | vault 소유자. 배포 단계에서 사용 |
+| DB 런타임 역할 | keymanager-app | vault 접근과 필요한 데이터 권한 |
 | 사용자 초기 비밀번호 접미사 | 비공개 설정 | 사용자 등록·초기화에서 서버만 조회하는 운영 비밀값 |
 | 런타임 서비스 계정 | key-manager-runtime | Secret Manager 접근 |
 | 운영 진입 경로 | 승인 필요 | 네트워크 도달 범위, DNS, TLS |

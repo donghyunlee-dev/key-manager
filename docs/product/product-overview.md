@@ -11,7 +11,7 @@
 - Backend: Java 25, Gradle, Spring Boot
 - Frontend: React JavaScript, Vite
 - UI: Tailwind CSS와 로컬 공통 컴포넌트
-- 저장소: PostgreSQL, Flyway
+- 저장소: 로컬 검증 H2, GCP 운영 PostgreSQL `vault` 스키마, DB별 Flyway 마이그레이션
 - 인증: HttpSession, CSRF, Secure/HttpOnly/SameSite Cookie
 - 비밀 저장: Google Secret Manager
 

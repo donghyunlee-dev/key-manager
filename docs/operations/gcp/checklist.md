@@ -31,7 +31,9 @@
 - [ ] React 정적 파일 제공
 - [ ] Spring Boot Java 25 컨테이너 내부 8080
 - [ ] PostgreSQL 컨테이너 내부 5432
-- [ ] Flyway migration 실행
+- [ ] 지정 DB의 vault 스키마와 마이그레이션·런타임 역할 준비
+- [ ] PostgreSQL 신규 설치·이전 스키마 업그레이드 검증
+- [ ] PostgreSQL Flyway 적용·검증 후 vault.flyway_schema_history 확인
 - [ ] 런타임 OAuth scope와 환경별 Secret 읽기·생성·갱신·정리 권한 확인
 - [ ] 개발·운영 데이터와 런타임 계정 분리
 - [ ] .env와 Secret 원문이 Git에 없음
@@ -42,7 +44,7 @@
 - [ ] Let's Encrypt 인증서 발급
 - [ ] 인증서 자동 갱신
 - [ ] Persistent Disk snapshot 정책
-- [ ] PostgreSQL logical backup
+- [ ] PostgreSQL vault 논리 백업
 - [ ] 다른 위치에 백업 보관
 - [ ] RPO·RTO 및 복구 지점의 Secret 버전 보존 확인
 - [ ] 별도 환경에서 DB 복구 후 Credential 접근·감사 검증

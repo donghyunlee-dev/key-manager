@@ -5,7 +5,7 @@ phase_id: PH-AUTH-LOGIN
 ## 구현 순서
 
 - [ ] 관련 제품 문서와 결정 ID 확인
-- [ ] Java 25 백엔드와 Gradle Wrapper, 로컬 PostgreSQL·Flyway 및 테스트 실행 명령 준비
+- [ ] Java 25 백엔드와 Gradle Wrapper, 로컬 H2·Flyway와 일회용 PostgreSQL 마이그레이션 검증 준비
 - [ ] 실패 테스트 작성 및 실패 확인
 - [ ] domain/application 경계 구현
 - [ ] adapter와 API 연결

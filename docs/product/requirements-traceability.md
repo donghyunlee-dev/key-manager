@@ -29,6 +29,7 @@
 | 플랫폼 담당 이관과 계정 WRITE 경계 | DEC-ACL-001, DEC-ACL-004, api, database | PLT-04, CRD-04, ADM-03 | PH-PLATFORM, PH-PERMISSION | PERM-SHARE-OWNER, PERM-OWNER-TRANSFER |
 | 플랫폼 조회 권한과 화면 동작 | api, domain-model | PLT-01, PLT-03, PLT-04 | PH-PLATFORM, PH-FRONTEND-SHELL | PLT-CAPABILITIES |
 | 같은 플랫폼의 활성 외부 로그인 ID 유일성 | DEC-CRD-004, database, api | CRD-01, CRD-02 | PH-CREDENTIAL | CRD-USERNAME-UNIQUE |
+| DB 엔진별 Flyway와 PostgreSQL 스키마 배포 | DEC-DB-001, database, architecture, 운영 Runbook | SYS-02 | PH-AUTH-LOGIN, PH-INTEGRATION | AUTH-LOCAL, AUTH-POSTGRES, INT-DB-MIGRATION |
 | 운영 배포 및 데이터 복구 | DEC-OPS-002, DEC-OPS-003, 운영 Runbook | SYS-02 | PH-INTEGRATION | INT-DEPLOY, INT-RECOVERY |
 
 ## 완료 판단

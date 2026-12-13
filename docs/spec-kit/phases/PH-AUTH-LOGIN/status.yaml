@@ -17,4 +17,4 @@ verification:
 handoff:
   last_agent: null
   last_result: null
-  next_action: 구현 담당자를 기록하고 로컬 PostgreSQL 및 Java 25 백엔드 초기화부터 시작
+  next_action: 구현 담당자를 기록하고 로컬 H2·Flyway 및 Java 25 백엔드 초기화부터 시작

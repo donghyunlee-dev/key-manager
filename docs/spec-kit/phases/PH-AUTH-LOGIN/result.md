@@ -22,4 +22,4 @@ status: not_started
 ## 인수인계
 
 - 마지막 에이전트: 없음
-- 다음 작업: 구현 담당자 기록 후 로컬 PostgreSQL과 Java 25 백엔드 실행 기반 준비
+- 다음 작업: 구현 담당자 기록 후 로컬 H2와 Java 25 백엔드 실행 기반, PostgreSQL 첫 마이그레이션 검증 준비

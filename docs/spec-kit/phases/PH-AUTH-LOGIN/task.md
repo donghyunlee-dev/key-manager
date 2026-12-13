@@ -3,7 +3,8 @@
 phase_id: PH-AUTH-LOGIN
 
 - [ ] TASK-PH-AUTH-LOGIN-DOC: 제품 문서와 결정사항 확인
-- [ ] TASK-PH-AUTH-LOGIN-LOCAL: Gradle Wrapper, 로컬 DB/Flyway, 명령 문서화
+- [ ] TASK-PH-AUTH-LOGIN-LOCAL: Gradle Wrapper, 로컬 H2·Flyway, 명령 문서화
+- [ ] TASK-PH-AUTH-LOGIN-POSTGRES: PostgreSQL용 초기 SQL, postgresIntegrationTest와 migratePostgresql 실행 계약 준비
 - [ ] TASK-PH-AUTH-LOGIN-TEST: 실패 테스트 작성
 - [ ] TASK-PH-AUTH-LOGIN-DOMAIN: 도메인 규칙 구현
 - [ ] TASK-PH-AUTH-LOGIN-USECASE: 유스케이스와 트랜잭션 구현

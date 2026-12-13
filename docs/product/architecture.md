@@ -6,7 +6,7 @@
 
 - frontend: React build 정적 파일을 Nginx가 제공
 - backend: Java 25 Spring Boot API
-- database: PostgreSQL
+- database: GCP 운영 PostgreSQL의 `vault` 스키마
 - secret: Google Secret Manager
 - host: Compute Engine VM 1대
 
@@ -14,7 +14,9 @@
 
 ## 로컬 개발과 테스트
 
-`backend/`는 Java 25·Gradle Wrapper·Spring Boot, `frontend/`는 React·Vite와 npm 잠금 파일을 사용한다. 로컬 앱은 별도 PostgreSQL에서 Flyway를 실행한다. 테스트는 검증용 입력을 생성하고 Credential의 자동 검증에는 Secret 포트 대역을 사용한다. 운영 Secret Manager 연결은 운영 프로필로 분리한다. [개발 착수와 실행 기준](development-readiness.md)
+`backend/`는 Java 25·Gradle Wrapper·Spring Boot, `frontend/`는 React·Vite와 npm 잠금 파일을 사용한다. 로컬 앱과 빠른 테스트는 H2 메모리 DB를 부팅하고 H2용 Flyway 스크립트를 실행한다. PostgreSQL 마이그레이션과 동시성·권한 검증은 별도의 PostgreSQL 테스트 프로필에서 실행한다. 테스트는 검증용 입력을 생성하고 Credential의 자동 검증에는 Secret 포트 대역을 사용한다. 운영 Secret Manager 연결은 운영 프로필로 분리한다. [개발 착수와 실행 기준](development-readiness.md)
+
+운영과 PostgreSQL 테스트는 같은 PostgreSQL용 마이그레이션 경로를 사용한다. GCP에서는 지정 DB의 `vault`에 배포 작업이 Flyway를 적용하고, 정상 앱 프로세스는 권한이 제한된 런타임 역할로 기동한다. [DB 환경과 마이그레이션](database.md)
 
 ## VM 구성
 
