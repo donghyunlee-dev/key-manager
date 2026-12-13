@@ -11,7 +11,7 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 - 이름·팀·로그인 ID는 필수다. 팀은 소속 표시 문자열이며 권한 데이터와 별개다.
 - login_id unique. 사용자 식별 및 사이트 권한 연결은 UUID를 사용한다.
 - role: ADMIN 또는 USER
-- status: ACTIVE 또는 DISABLED
+- status: ACTIVE 또는 DISABLED. 상태 변경만으로 플랫폼 권한 행이나 담당자 ID를 갱신하지 않는다.
 - 로그인 실패 5회 도달 시 failed_login_count를 기준으로 locked_at을 기록하고 인증을 차단
 - 관리자 비밀번호 초기화는 초기 비밀번호 해시 재생성, `RESET_REQUIRED`, failed_login_count=0, locked_at=null, auth_version 증가 및 감사 기록을 같은 트랜잭션에서 적용한다.
 - 성공 로그인 시 failed_login_count=0
@@ -33,7 +33,7 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 
 `platform_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 사용자 업무 권한은 활성 USER에 적용한다. 플랫폼 등록자의 WRITE는 ADMIN이 등록한 경우에도 저장한다. 현재 담당자 또는 ADMIN의 신규 공유는 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. 플랫폼, `owner_user_id`, 담당자 WRITE, 초기 공유 팀원 READ를 같은 트랜잭션에서 확정한다.
+permission은 READ 또는 WRITE다. 회수되지 않은 동일 플랫폼·사용자 조합은 최대 한 건이다. 사용자 업무 권한은 활성 USER에 적용한다. 로그인과 보호 요청은 사용자 상태 ACTIVE를 확인한다. 사이트 공유 목록·추가 후보·이관 후보 조회는 사용자와 조인해 ACTIVE 조건을 검색·페이지 처리 전에 적용한다. 플랫폼 등록자의 WRITE는 ADMIN이 등록한 경우에도 저장한다. 현재 담당자 또는 ADMIN의 신규 공유는 기본 READ로 만들며 중복 요청은 기존 행의 권한을 유지한다. 플랫폼, `owner_user_id`, 담당자 WRITE, 초기 공유 팀원 READ를 같은 트랜잭션에서 확정한다.
 
 ## credential
 
@@ -77,4 +77,4 @@ Platform 이름·도메인과 활성 Credential의 플랫폼별 목록, 관리�
 
 관리자 등록 사용자의 초기 평문은 저장 시점에만 계산하고 기존 해시 저장 필드에 단방향 해시를 기록한다. 관리자가 사용자 기준 또는 사이트 기준으로 권한을 조회할 때 같은 `platform_permission` 행을 사용한다. 역방향 조회·후보 API는 사용자 ID와 사이트 ID를 조인하며 별도 권한 테이블을 만들지 않는다.
 
-담당 이관 시 플랫폼 행을 잠그고 선택한 사용자의 활성 상태 및 해당 플랫폼의 회수되지 않은 READ/WRITE 행을 확인한다. `owner_user_id`에 선택한 사용자 UUID를 저장하고, 기존 READ 행을 WRITE로 올린다. 기존 WRITE 행은 수정하지 않는다. 플랫폼 버전 변경과 감사 기록을 같은 트랜잭션에 커밋한다. 이관 요청으로 새 공유 행을 만들지 않는다. 이전 담당자의 WRITE는 권한 행에 유지한다. 현재 담당자의 권한을 직접 READ로 변경하거나 회수하는 요청은 이관 전까지 거절한다.
+담당 이관 시 플랫폼 행을 잠그고 선택한 사용자의 활성 상태 및 해당 플랫폼의 회수되지 않은 READ/WRITE 행을 확인한다. `owner_user_id`에 선택한 사용자 UUID를 저장하고, 기존 READ 행을 WRITE로 올린다. 기존 WRITE 행은 수정하지 않는다. 플랫폼 버전 변경과 감사 기록을 같은 트랜잭션에 커밋한다. 이관 요청으로 새 공유 행을 만들지 않는다. 이전 담당자의 공유 WRITE 행은 그대로 유지한다. 현재 담당자의 권한을 직접 READ로 변경하거나 회수하는 요청은 이관 전까지 거절한다.

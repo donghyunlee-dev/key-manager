@@ -36,9 +36,9 @@
 | GET /admin/users/{id}/platforms | `q,cursor,limit` → 연결 중인 활성 플랫폼의 `{platformId,name,domain,permission,isOwner}` 목록. |
 | GET /admin/users/{id}/platform-candidates | `q,cursor,limit` → 해당 활성 USER에게 연결되지 않은 활성 플랫폼의 `{platformId,name,domain}` 목록. 사이트명·도메인으로 검색한다. |
 | PUT /admin/users/{id}/role | `{role,reauthPassword}` → 사용자 요약 |
-| POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약. `DISABLED`는 관리자 화면의 ‘미사용’에 해당한다. 기존 세션을 폐기한다. |
+| POST /admin/users/{id}/status | `{status,reauthPassword}` → 사용자 요약. `DISABLED`는 ‘미사용’이다. 기존 세션을 폐기하고 신규 로그인·보호 요청을 거절한다. `ACTIVE`로 전환하면 보존된 공유 권한을 다시 적용한다. |
 
-사용자 요약은 `id,name,team,loginId,role,status,locked,passwordState,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 로그인 ID 변경은 기존 사용자 UUID와 사이트 권한을 유지한다. 초기 비밀번호 상태의 ID가 바뀌면 새 ID 기준 해시를 다시 생성하고 이전 세션을 폐기한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지된다. ADMIN은 담당 변경 API로 이관한다.
+사용자 요약은 `id,name,team,loginId,role,status,locked,passwordState,mustChangePassword`를 포함하며 비밀번호 값과 해시는 제외한다. 로그인 ID 변경은 기존 사용자 UUID와 사이트 권한을 유지한다. 초기 비밀번호 상태의 ID가 바뀌면 새 ID 기준 해시를 다시 생성하고 이전 세션을 폐기한다. 일반 사용자의 미사용 처리는 기존 권한이나 후임 지정 여부에 관계없이 처리한다. 플랫폼과 Credential은 유지된다. ADMIN은 담당 변경 API로 이관한다. 상태 변경은 사이트 공유 행과 현재 담당 ID를 변경하지 않는다. 사용으로 복귀하면 신규 로그인부터 허용되며 기존 비밀번호·잠금·변경 필요 상태를 확인한다.
 
 사용자 상세의 플랫폼 추가는 `POST /platforms/{id}/permissions`에 현재 사용자 ID를 전달한다. 변경·회수도 플랫폼 기준의 기존 권한 API를 재사용한다. 조회 방향은 달라도 같은 권한 레코드·중복 처리·감사 기록을 사용한다. 플랫폼 후보는 이미 연결된 플랫폼을 제외한 뒤 검색과 페이지를 적용한다.
 
@@ -71,9 +71,9 @@
 
 복사와 접속은 해당 사이트에 대한 USER 접근 권한을 요구한다. ADMIN 세션이 이 사용자 전용 경로를 호출하면 403이다. USER가 현재 담당자가 아닌 사이트에서 부여·변경·회수 또는 플랫폼 변경을 시도하면 보호 리소스와 동일한 404를 반환한다. 계정 목록에는 `createdByUserId,createdByName`을 포함하고 외부 비밀번호는 제외한다.
 
-기존 사이트 후보는 권한 보유자를 제외한 뒤 검색과 페이지 처리를 한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. 초기 대상은 저장 시 모두 활성 USER인지 검증한다. 호출자와 중복 ID는 팀원 목록에서 제외한다. 현재 담당자의 WRITE 회수·강등은 409다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
+사이트 공유 사용자 목록, 권한 추가·이관 후보에서 미사용 사용자를 제외한 뒤 페이지 처리를 한다. 추가 후보에서는 기존 권한 보유자도 제외한다. 추가 요청은 ACTIVE USER만 받으며, 같은 사용자에 대한 재요청·경합은 기존 권한을 그대로 반환한다. 권한 변경은 이미 등록된 대상에게 적용한다. 초기 대상은 저장 시 모두 활성 USER인지 검증한다. 호출자와 중복 ID는 팀원 목록에서 제외한다. 현재 담당자의 WRITE 회수·강등은 409다. 유효하지 않은 선택이 있으면 플랫폼과 권한을 함께 거절한다.
 
-담당 변경 화면은 사이트 사용자 목록에서 현재 담당자를 제외한 활성 READ/WRITE 사용자를 후보로 사용한다. 저장 시 선택한 사용자의 공유가 없거나 회수되었거나 계정이 미사용 상태면 409를 반환하고 기존 상태를 유지한다. 새 담당자의 기존 READ 행만 WRITE로 갱신한다. 기존 WRITE 행은 그대로 유지한다. 동일 트랜잭션에서 플랫폼 담당 ID와 플랫폼 버전을 갱신한다. 이전 담당자의 WRITE는 유지한다. USER의 직접 이관 호출은 403이다. 담당 변경과 실제 READ→WRITE 변경은 같은 요청 ID로 감사한다.
+담당 변경 화면은 사이트 사용자 목록에서 현재 담당자를 제외한 활성 READ/WRITE 사용자를 후보로 사용한다. 저장 시 선택한 사용자의 공유가 없거나 회수되었거나 계정이 미사용 상태면 409를 반환하고 기존 상태를 유지한다. 새 담당자의 기존 READ 행만 WRITE로 갱신한다. 기존 WRITE 행은 그대로 유지한다. 동일 트랜잭션에서 플랫폼 담당 ID와 플랫폼 버전을 갱신한다. 이전 담당자의 공유 WRITE 행은 변경하지 않는다. USER의 직접 이관 호출은 403이다. 담당 변경과 실제 READ→WRITE 변경은 같은 요청 ID로 감사한다.
 
 Credential 요약은 `id,platformId,username,version`을 포함한다. `username`은 외부 로그인 ID이고 수정할 수 있다. 계정의 PK와 권한 연결에는 별도의 UUID를 사용한다. 비밀번호는 명시적 복사 성공 응답의 `value`에만 포함되고 Secret ID·버전은 내부 값이다. `reauthPassword`는 현재 Key Manager 로그인 비밀번호다.
 
