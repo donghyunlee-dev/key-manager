@@ -14,6 +14,10 @@ PostgreSQL, `vault` schema, UUID PK, UTC timestamptz, snake_case, Flyway를 사�
 - 마지막 활성 ADMIN 보호
 - password_hash와 인증 입력값은 조회 DTO에 포함하지 않음
 
+## 초기 관리자 데이터
+
+사용자가 전달하는 이름·일반 이니셜 계정 ID·초기 비밀번호를 사용해 테스트용 관리자 1건을 생성한다. 초기 비밀번호는 해시화하여 저장하고 must_change_password=true로 설정한다. 원문 계정 정보는 Git, 문서, 애플리케이션 로그, 이미지에 기록하지 않는다.
+
 ## platform
 
 `id, name, url, description, created_by, updated_by, deleted_by, created_at, updated_at, deleted_at, version`
