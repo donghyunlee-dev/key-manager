@@ -15,14 +15,27 @@
 - test.md: 실패부터 시작하는 검증
 - result.md: 실제 결과와 잔여 이슈
 
+## 결정사항 문서 반영 규칙
+
+open-decisions.md는 미결정 항목과 결정 상태를 추적하는 인덱스다. 결정사항을 open-decisions.md에만 기록해서는 안 된다.
+
+결정이 확정되면 다음 순서로 반영한다.
+
+- decision-log.md에 결정 ID, 결정 내용, 상태, 영향을 기록한다.
+- 영향을 받는 PRD, 아키텍처, 도메인, DB, API, 보안, UI/UX 문서를 갱신한다.
+- 관련 화면 ID, Mermaid 프로세스, Phase의 spec/plan/task/test를 갱신한다.
+- open-decisions.md에서 미결정 항목을 제거하거나 확정·범위 제외로 이동한다.
+- requirements-traceability.md에 관련 결정과 검증 기준을 연결한다.
+- 모든 변경은 하나의 논리적 문서 변경 단위로 추적 가능한 커밋에 남긴다.
+
+영향 문서를 판단하기 어려우면 결정사항을 먼저 구현하지 않고 blocked 또는 review_pending으로 남긴다.
+
 ## 상태 전이
 
-```text
 planned → ready → in_progress → verification → completed
                    └→ blocked
 planned → cancelled
 completed → superseded
-```
 
 ## 시작 규칙
 
@@ -38,4 +51,4 @@ owner 없이 in_progress로 전환하지 않는다. 시작 시 started_at, updat
 
 ## 추적 규칙
 
-PRD → 결정 ID → Phase ID → Screen/API/Test ID → 코드 변경 → result.md 순서로 추적한다.
+PRD → 결정 ID → 영향 설계 문서 → Phase ID → Screen/API/Test ID → 코드 변경 → result.md 순서로 추적한다.
