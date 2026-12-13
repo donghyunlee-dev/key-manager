@@ -10,7 +10,7 @@ status: draft
 ## 범위
 
 - 관련 화면: AUTH-02
-- 선행 Phase: PH-AUTH-LOGIN
+- 선행 Phase: PH-FRONTEND-SHELL
 - 산출물: 비밀번호 정책, 변경 API, 세션 폐기
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증

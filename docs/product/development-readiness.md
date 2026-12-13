@@ -34,7 +34,7 @@ Cloud Run은 scale-to-zero 장점이 있지만 Cloud SQL이 별도 상시 비용
 
 ## 첫 개발 작업
 
-[PH-AUTH-LOGIN](../spec-kit/phases/PH-AUTH-LOGIN/spec.md)에서 저장소의 초기 실행 기반과 관리자 로그인·세션 API를 구현하고 로컬에서 검증한다. 현재 저장소에는 설계 문서가 있고 아래 명령을 지원하는 파일은 이 Phase에서 추가한다.
+[PH-AUTH-LOGIN](../spec-kit/phases/PH-AUTH-LOGIN/spec.md)에서 프로젝트 소유자가 이름·팀·로그인 ID·일회성 초기 비밀번호를 직접 지정해 첫 ADMIN을 만드는 초기화 경로와 로그인·세션 API를 먼저 구현한다. 실제 입력은 실행 시에만 전달한다. 아래 백엔드 명령을 지원하는 파일은 이 Phase에서 추가한다.
 
 | 대상 | 구현 시 제공할 기준 |
 |---|---|
@@ -45,7 +45,7 @@ Cloud Run은 scale-to-zero 장점이 있지만 Cloud SQL이 별도 상시 비용
 | 프런트엔드 | PH-FRONTEND-SHELL에서 `frontend/`, npm 잠금 파일, `npm ci`와 `npm run build` 경로를 제공한다. |
 | 로컬 Secret | 운영 접두사·비밀번호·GCP 키 없이 임시 값을 실행 시 생성한다. Credential 저장을 구현하는 Phase의 자동 검증에는 Secret 포트 대역을 사용한다. |
 
-Java 25를 지원하는 안정 버전을 선택하고 Gradle Wrapper·의존성 설정·npm 잠금 파일에 기록한다. 초기 관리자의 제한 세션, 관리자 부트스트랩 재실행, 로그아웃과 5회 실패 잠금 검증을 먼저 완료한다. 제품의 플랫폼·계정·권한 화면은 이후 Phase로 진행한다.
+Java 25를 지원하는 안정 버전을 선택하고 Gradle Wrapper·의존성 설정·npm 잠금 파일에 기록한다. 첫 ADMIN으로 제한 세션 로그인, 초기화 재실행, 로그아웃과 5회 실패 잠금을 검증한다. 이어서 PH-FRONTEND-SHELL에서 브라우저 로그인 화면을 연결하고 PH-AUTH-PASSWORD에서 관리자가 직접 최초 비밀번호를 바꿔 일반 세션을 받는 흐름을 완성한다. 그다음 사용자 등록·역할 변경을 개발하고 플랫폼·계정·공유 기능으로 진행한다.
 
 ## 운영 승인
 

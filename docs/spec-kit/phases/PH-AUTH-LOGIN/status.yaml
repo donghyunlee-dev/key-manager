@@ -17,4 +17,4 @@ verification:
 handoff:
   last_agent: null
   last_result: null
-  next_action: 구현 담당자를 기록하고 로컬 H2·Flyway 및 Java 25 백엔드 초기화부터 시작
+  next_action: 구현 담당자 기록 후 Java 25·H2 실행 기반, 소유자 지정 첫 ADMIN 초기화, 관리자 로그인 API 순으로 시작

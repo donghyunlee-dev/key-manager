@@ -10,6 +10,8 @@ ADMIN은 사용자 목록의 행이나 우측 수정 버튼을 통해 `/admin/us
 
 이름·팀·로그인 ID를 수정한다. 사용 상태·역할 및 비밀번호 상태를 확인할 수 있다. **비밀번호 초기화**는 [ADM-04](adm-04.md)를 연다. 사용자 정보 저장, 권한 변경, 초기화에는 기존 현재 비밀번호 확인 창을 사용한다.
 
+**역할 변경**에서 전체 관리자(ADMIN) 또는 일반 사용자(USER)를 선택한다. 기존 ADMIN이 현재 비밀번호를 확인한 뒤 저장한다. 변경 대상은 다시 로그인해야 새 역할을 사용할 수 있다. 마지막 활성 ADMIN의 강등은 서버가 거절한다.
+
 ## 연결한 플랫폼
 
 현재 플랫폼 권한을 **사이트명 · 도메인 · READ/WRITE**로 표시하고, 해당 사용자가 담당인 곳에는 **담당**을 표시한다. 사이트 링크는 같은 권한을 플랫폼 기준으로 보는 상세로 이동한다. 사이트와 사용자 권한은 사이트 상세와 동일한 레코드를 사용한다.
@@ -19,4 +21,4 @@ ADMIN은 사용자 목록의 행이나 우측 수정 버튼을 통해 `/admin/us
 - 필요한 플랫폼의 행에서 **권한 변경**을 눌러 READ/WRITE를 선택하고 저장한다. 회수도 해당 행에서 실행한다. 현재 담당자의 WRITE를 바꾸려면 먼저 플랫폼 상세에서 담당을 이관한다.
 - 미사용 사용자의 기존 연결은 표시하며, 추가 권한 부여와 변경은 활성 상태가 된 뒤 허용한다.
 
-[API 계약](../api.md) · GET/PATCH /admin/users/{id}, GET /admin/users/{id}/platforms, GET /admin/users/{id}/platform-candidates. 추가·변경·회수는 공통 플랫폼 권한 API를 사용한다.
+[API 계약](../api.md) · GET/PATCH /admin/users/{id}, PUT /admin/users/{id}/role, GET /admin/users/{id}/platforms, GET /admin/users/{id}/platform-candidates. 추가·변경·회수는 공통 플랫폼 권한 API를 사용한다.

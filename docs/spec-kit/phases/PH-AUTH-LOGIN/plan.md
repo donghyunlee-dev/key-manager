@@ -7,6 +7,7 @@ phase_id: PH-AUTH-LOGIN
 - [ ] 관련 제품 문서와 결정 ID 확인
 - [ ] Java 25 백엔드와 Gradle Wrapper, 로컬 H2·Flyway와 일회용 PostgreSQL 마이그레이션 검증 준비
 - [ ] 실패 테스트 작성 및 실패 확인
+- [ ] 실행 시 프로젝트 소유자가 지정한 이름·팀·로그인 ID·일회성 초기 비밀번호로 첫 ADMIN을 생성하는 초기화 경로와 실행 방법 문서화
 - [ ] domain/application 경계 구현
 - [ ] adapter와 API 연결
 - [ ] AUTH-01에서 사용할 세션·오류 응답을 API 테스트에서 확인

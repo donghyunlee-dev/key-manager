@@ -10,7 +10,7 @@ status: draft
 ## 범위
 
 - 관련 화면: USR-01, ADM-01, ADM-02, ADM-03, ADM-04, ADM-05, ADM-06, ADM-07, ADM-08
-- 선행 Phase: PH-AUTH-LOGIN
+- 선행 Phase: PH-AUTH-PASSWORD
 - 산출물: 사용자 등록·정보 변경·비밀번호 초기화·이력, 관리자 보호. ADM-03의 플랫폼 권한 영역은 PH-PERMISSION에서 연결한다.
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증

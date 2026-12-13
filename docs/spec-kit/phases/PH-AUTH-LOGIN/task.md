@@ -14,4 +14,4 @@ phase_id: PH-AUTH-LOGIN
 - [ ] TASK-PH-AUTH-LOGIN-VERIFY: 전체 테스트 실행
 - [ ] TASK-PH-AUTH-LOGIN-RESULT: result.md와 status.yaml 갱신
 
-- [ ] TASK-PH-AUTH-LOGIN-BOOTSTRAP · 초기 관리자 생성·재실행·복구를 AUTH-BOOTSTRAP 및 AUTH-LOCK 기준으로 검증
+- [ ] TASK-PH-AUTH-LOGIN-BOOTSTRAP · 프로젝트 소유자 지정 값으로 첫 ADMIN을 생성하는 실행 방법을 제공하고 재실행·잠금 복구를 AUTH-BOOTSTRAP 및 AUTH-LOCK 기준으로 검증

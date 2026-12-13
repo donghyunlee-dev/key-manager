@@ -29,7 +29,7 @@ Desktop Web을 우선하고 1440×900과 1280×720에서 표의 핵심 동작, �
 
 **사이트 열기**는 선택한 계정의 승인된 HTTPS URL을 원래 탭의 브라우저 창 객체에 접근할 수 없는 새 탭으로 엽니다. 사용자의 클릭에서 앱의 사이트 열기 경로를 새 탭으로 열고, 해당 탭에서 서버 권한 확인과 URL 응답을 받은 뒤 외부 페이지로 이동합니다. 사용자는 Key Manager 탭에서 **아이디 복사** 또는 **비밀번호 복사**를 각각 누르고 외부 로그인 화면의 해당 입력란에 직접 붙여넣습니다. 외부 페이지에 자동 입력·로그인하거나 복사를 연쇄 실행하지 않습니다. 사이트가 열리지 않을 때는 원래 계정 목록을 유지하고 재시도할 수 있어야 합니다.
 
-클립보드 쓰기 완료 시에만 성공을 표시합니다. 권한 거부, 세션 만료, 네트워크 오류, 클립보드 실패에서는 원문 없는 짧은 오류와 다음 행동을 제공합니다. 운영 테스트는 사이트 검색부터 계정 선택·새 탭 열기·테스트 로그인 폼에 붙여넣기까지 확인합니다. [MDN Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) · [MDN 새 탭 격리](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener)
+클립보드 쓰기 완료 시에만 성공을 표시합니다. 권한 거부, 세션 만료, 네트워크 오류에서는 원문 없는 짧은 오류와 다음 행동을 제공합니다. 브라우저가 복사를 차단하면 현재 계정 선택을 유지하고, 사용자가 별도로 확보한 정보를 필요에 따라 노트에 옮겨 적어 외부 사이트에 직접 입력하도록 안내합니다. 운영 테스트는 사이트 검색부터 계정 선택·새 탭 열기·테스트 로그인 폼에 붙여넣기까지 확인합니다. [MDN Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) · [MDN 새 탭 격리](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener)
 
 ## 공통 상태와 접근성
 

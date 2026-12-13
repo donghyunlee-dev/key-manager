@@ -5,9 +5,9 @@ review_status: pending
 owner: null
 started_at: null
 completed_at: null
-updated_at: 2026-12-13
+updated_at: 2026-12-14
 depends_on:
-  - PH-AUTH-LOGIN
+  - PH-FRONTEND-SHELL
 related_screens:
   - AUTH-02
 deliverable: 비밀번호 정책, 변경 API, 세션 폐기
