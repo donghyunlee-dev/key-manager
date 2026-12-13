@@ -19,11 +19,11 @@
 
 성공: `{user,role,mustChangePassword,csrfToken}`
 
-실패: 동일한 인증 오류, rate limit 적용, 비밀번호 미기록.
+5회 실패 시 사용자 계정을 잠그고 이후 로그인은 차단한다. IP 제한은 적용하지 않는다. 실패·잠금 이벤트를 감사한다.
 
 ### GET /session
 
-현재 사용자, 역할, mustChangePassword, CSRF 토큰과 세션 상태를 반환한다.
+현재 사용자, 역할, mustChangePassword, 잠금 여부, CSRF 토큰과 세션 상태를 반환한다.
 
 ### POST /auth/password/change
 
@@ -41,12 +41,14 @@
 
 ## 사용자 관리
 
-- GET /me
-- PATCH /me
+관리자 메뉴와 모든 API는 ADMIN 역할을 요구한다.
+
 - GET /admin/users
-- POST /admin/users
-- PATCH /admin/users/{id}
-- POST /admin/users/{id}/reset-password
+- POST /admin/users: 신규 사용자는 기본 USER로 등록
+- PATCH /admin/users/{id}: 이름·ID·상태 수정
+- POST /admin/users/{id}/reset-password: 관리자 비밀번호 초기화
+- POST /admin/users/{id}/unlock: 로그인 잠금 해제
+- PUT /admin/users/{id}/role: USER↔ADMIN 역할 변경
 - POST /admin/users/{id}/status
 
 관리자 사용자 변경은 본인 재인증과 감사가 필요하다. 마지막 활성 ADMIN을 비활성화하거나 강등할 수 없다.
