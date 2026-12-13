@@ -29,7 +29,7 @@ keymanager/auth, user, platform, credential, permission, audit, config feature�
 
 ## Frontend 경계
 
-frontend/src/app, modules/auth, modules/user, modules/platform, modules/credential, modules/audit, pages, shared/api, shared/components, shared/hooks, shared/styles로 나눈다.
+공통 인증 뒤 USER용 플랫폼 워크스페이스와 ADMIN용 콘솔의 경로·레이아웃을 분리한다. 두 영역은 인증 세션과 공통 컴포넌트를 공유한다. 플랫폼·Credential의 업무 동작과 관리 동작은 화면과 Backend 행위 권한에서 각각 판단한다.
 
 ## 의존성 규칙
 

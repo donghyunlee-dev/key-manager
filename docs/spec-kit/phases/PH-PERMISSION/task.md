@@ -1,4 +1,4 @@
-# READ/WRITE 공유 작업 목록
+# 관리자 READ/WRITE 권한 설정 작업 목록
 
 phase_id: PH-PERMISSION
 

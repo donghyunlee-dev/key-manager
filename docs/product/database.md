@@ -43,7 +43,7 @@ level은 MANAGE만 사용한다. ADMIN이 활성 사용자에게 부여·회수�
 
 `credential_id, user_id, permission, granted_by, granted_at, updated_at, revoked_at`
 
-활성 권한은 revoked_at이 null이고 대상 사용자가 ACTIVE인 행이다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 활성 Credential의 마지막 활성 WRITE를 잃게 만드는 회수·강등·사용자 비활성화를 직렬화하여 차단한다.
+활성 WRITE 계산에는 revoked_at이 null이고 대상이 활성 USER인 권한만 포함한다. 동일 Credential·사용자에는 회수되지 않은 권한 행이 최대 하나다. 활성 Credential의 마지막 활성 WRITE를 잃게 만드는 회수·강등·사용자 비활성화·ADMIN 승격을 직렬화하여 차단한다.
 
 ## credential_history
 

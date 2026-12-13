@@ -9,7 +9,7 @@ updated_at: 2026-12-13
 depends_on:
   - PH-PERMISSION
 related_screens:
-  - SRC-01, PLT-03, ACT-01
+  - SRC-01, PLT-03
 deliverable: 권한 필터, copy, launch, 감사
 verification:
   status: not_started

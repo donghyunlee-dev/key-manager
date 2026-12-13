@@ -5,7 +5,7 @@
 - Base path는 `/api/v1`이다. 본문은 JSON UTF-8, 식별자는 UUID, 응답 시간은 UTC ISO 8601이다. 생성은 201, 조회·본문이 있는 변경은 200, 본문이 없는 성공은 204로 반환한다.
 - 로그인 세션은 Secure, HttpOnly, SameSite=Lax의 host-only 쿠키를 사용한다. 인증된 POST·PUT·PATCH는 세션 CSRF 토큰과 동일 Origin을 검증한다. 로그인은 세션 토큰 없이 동일 Origin을 검증한다.
 - 인증·세션·복사 응답과 민감한 관리 응답은 `Cache-Control: no-store`를 적용한다. 오류 본문은 `{code,requestId,fieldErrors?}`이며 입력값이나 Secret을 반사하지 않는다.
-- 보호된 개별 리소스는 존재하지 않거나 행위 권한이 없으면 같은 404 응답을 사용한다. 관리자 전용 엔드포인트의 역할 실패, CSRF·Origin 실패 및 강제 변경 세션의 비허용 호출은 403이다.
+- 보호된 개별 리소스는 존재하지 않거나 행위 권한이 없으면 같은 404 응답을 사용한다. 특정 역할 전용 엔드포인트의 역할 실패, CSRF·Origin 실패 및 강제 변경 세션의 비허용 호출은 403이다.
 - 목록은 `{items,nextCursor}`, 기본 20건·최대 50건이다. 커서는 불투명하며 정렬·필터를 유지한다. 가시성과 검색 필터를 적용한 뒤 고유 ID를 타이브레이커로 사용한다.
 - Platform과 Credential 상세·변경 응답은 버전 기반 ETag를 제공한다. 수정·삭제 요청에 `If-Match`를 적용한다. 누락은 428, 불일치는 412다.
 - 생성 및 Credential 변경에는 클라이언트가 논리 작업별로 생성한 `Idempotency-Key`가 필요하다. 키는 사용자와 작업 경로 범위에서 처리한다. 같은 키의 완료 요청은 인증·행위 권한 확인 후 원래 결과를, 진행 중 요청은 `409 OPERATION_PENDING`을 반환한다. 최종 실패 또는 변경된 입력으로 새 작업을 제출할 때는 새 키를 사용한다. 응답이 유실되면 같은 키로 재전송하며, 이 재응답에서 리소스 버전은 최초 결과를 따른다. 저장한 재응답에는 비밀번호를 포함하지 않는다.
@@ -53,7 +53,7 @@
 | PUT /platforms/{id}/permissions/{userId} | `{level:"MANAGE",reauthPassword}` → 현재 권한 |
 | POST /platforms/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
 | GET /platforms/{id}/credentials | `cursor,limit` → 호출자가 읽을 수 있는 Credential 목록 |
-| POST /platforms/{id}/credentials | `{name,username,password,loginUrlOverride?,reauthPassword}` → 생성된 Credential. 생성자 WRITE는 같은 DB 커밋에서 반영한다. |
+| POST /platforms/{id}/credentials | `{name,username,password,loginUrlOverride?,writeUserId?,reauthPassword}` → 생성된 Credential. USER는 자신에게 WRITE를 받는다. ADMIN 요청에는 `writeUserId`로 활성 USER 담당자를 지정하며 생성과 같은 DB 커밋에서 WRITE를 부여한다. |
 | GET /credentials/search | `q,platformId?,cursor,limit` → 이름과 Platform 기준의 권한 적용 검색 |
 | GET /credentials/{id} | Credential 요약과 ETag |
 | GET /credentials/{id}/edit | WRITE 또는 ADMIN. Credential 요약과 ETag |
@@ -61,11 +61,13 @@
 | POST /credentials/{id}/delete | `{reauthPassword}`와 If-Match → 204 |
 | POST /credentials/{id}/copy | `{field:"USERNAME"\|"PASSWORD"}` → `{value}` |
 | POST /credentials/{id}/launch | 본문 없음 → `{url}` |
-| GET /credentials/{id}/permissions | `cursor,limit` → 현재 Credential 권한 |
-| PUT /credentials/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 적용된 권한 |
-| POST /credentials/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204 |
+| GET /credentials/{id}/permissions | `cursor,limit` → 현재 Credential 권한. ADMIN 전용 |
+| PUT /credentials/{id}/permissions/{userId} | `{permission:"READ"\|"WRITE",reauthPassword}` → 적용된 권한. ADMIN 전용 |
+| POST /credentials/{id}/permissions/{userId}/revoke | `{reauthPassword}` → 204. ADMIN 전용 |
 
-Credential 요약은 `id,platformId,name,loginUrlOverride,version`을 포함한다. 사용자명과 비밀번호는 각각 명시적인 복사 요청에서만 반환한다. Secret ID·버전은 내부 값이다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키의 정규화는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 승인된 URL을 응답으로 전달하고 브라우저에서 연다.
+복사와 접속은 USER의 유효한 READ/WRITE를 요구한다. ADMIN 세션에서 이 전용 경로를 직접 호출하면 403을 반환한다. Credential 권한 목록·부여·회수에 USER가 직접 접근해도 403이다. 관리용 목록·상세에는 비밀값을 포함하지 않는다.
+
+Credential 요약은 `id,platformId,name,loginUrlOverride,launchHost,version`을 포함한다. 사용자명과 비밀번호는 각각 명시적인 복사 요청에서만 반환한다. Secret ID·버전은 내부 값이다. 입력 URL은 HTTPS와 유효한 호스트를 요구하고 사용자 정보가 포함된 URL은 거부한다. 중복 조회용 URL 키의 정규화는 스킴·호스트 소문자화, 기본 443 생략, 빈 경로의 `/` 치환을 적용하고 경로·쿼리는 보존한다. 비교에는 fragment를 사용하지 않는다. launch는 승인된 HTTPS URL만 반환하며 감사에는 앱이 목적지 이동을 승인한 결과를 기록한다. 목록에 표시하는 목적지 호스트는 같은 URL 선택 규칙을 사용한다. 사용자 클릭으로 열린 독립된 새 탭이 이 URL로 이동하며 외부 사이트에 계정 정보를 자동 전달하지 않는다.
 
 복사 요청은 권한 확인, 정확한 Secret 버전 조회, 서버 감사 기록 순서로 처리한다. 감사 커밋 후에만 `{value}`를 반환한다. 감사 이벤트의 성공은 서버의 전달 승인이다. UI 성공 표시는 클립보드 쓰기가 완료된 뒤에 표시한다. 브라우저 실패 시 원문 없이 오류를 표시하고 사용자가 복사 버튼으로 다시 시도한다.
 
@@ -75,12 +77,11 @@ Credential 요약은 `id,platformId,name,loginUrlOverride,version`을 포함한�
 
 | 메서드 및 경로 | 범위 |
 |---|---|
-| GET /admin/audit | ADMIN 전체 감사. `action,outcome,actorUserId,from,to,cursor,limit` |
+| GET /admin/audit | ADMIN 전체 감사. `action,outcome,actorUserId,targetUserId,platformId,credentialId,from,to,cursor,limit` |
 | GET /admin/deleted | ADMIN 삭제된 Platform·Credential. `type,from,to,cursor,limit` |
 | GET /admin/users/{id}/history | ADMIN 사용자 상태·역할·기본 정보 변경 이력 |
 | GET /admin/credentials/{id}/history | ADMIN Credential 변경 이력. 사용·공유 이벤트는 해당 Credential로 필터링한 감사 조회를 사용한다. |
 | GET /admin/platforms/{id}/history | ADMIN Platform 변경 이력 |
-| GET /me/activity | 호출자 자신의 작업 유형·시각·결과만 반환한다. 리소스 과거 값은 제외한다. |
 
 `GET /admin/audit`는 `credentialId` 필터도 지원한다. 복구 API는 제공하지 않는다.
 

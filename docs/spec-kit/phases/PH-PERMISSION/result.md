@@ -1,4 +1,4 @@
-# READ/WRITE 공유 결과
+# 관리자 READ/WRITE 권한 설정 결과
 
 phase_id: PH-PERMISSION
 status: not_started

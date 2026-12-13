@@ -1,12 +1,14 @@
-# READ/WRITE 공유 검증 계획
+# 관리자 READ/WRITE 권한 설정 검증 계획
 
 phase_id: PH-PERMISSION
 
 ## 필수 시나리오
 
 - **PERM-MANAGE** · Platform MANAGE만 가진 사용자는 해당 Credential을 복사·수정·공유할 수 없다. WRITE는 리소스 이력을 읽지 못한다.
-- **PERM-LAST-WRITE** · 마지막 WRITE 회수·강등·사용자 비활성화와 두 WRITE의 동시 회수에서도 활성 WRITE가 남는다.
+- **PERM-LAST-WRITE** · 마지막 WRITE 회수·강등·사용자 비활성화·ADMIN 승격과 두 WRITE의 동시 회수에서도 활성 WRITE가 남는다.
 - **PERM-REVOKE** · 권한 회수 완료 다음 요청에서는 검색 결과, 직접 조회와 복사에서 해당 Credential을 열 수 없다.
+
+- **PERM-ROLE-SPLIT** · WRITE를 가진 USER가 권한 목록·부여·회수 API에 직접 접근하면 403이다. ADMIN은 이 API를 사용하고 복사·사이트 열기 직접 호출에서는 403을 받는다.
 
 ## 보안 시나리오
 

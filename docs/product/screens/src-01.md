@@ -1,4 +1,4 @@
-# 통합 검색 결과
+# 계정 검색 결과
 
 screen_id: SRC-01
 status: draft
@@ -6,7 +6,7 @@ related_phase: PH-SEARCH-COPY
 
 ## 목적
 
-업무 Credential을 권한이 있는 범위에서 검색한다.
+사용자 플랫폼 화면 안에서 접근 권한이 있는 Credential을 검색한다.
 
 ## 구성
 

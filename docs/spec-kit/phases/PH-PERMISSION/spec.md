@@ -1,11 +1,11 @@
-# READ/WRITE 공유
+# 관리자 READ/WRITE 권한 설정
 
 phase_id: PH-PERMISSION
 status: draft
 
 ## 목표
 
-READ/WRITE 공유을 독립적으로 구현하고 검증한다.
+관리자 READ/WRITE 권한 설정을 독립적으로 구현하고 검증한다.
 
 ## 범위
 

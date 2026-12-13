@@ -1,28 +1,11 @@
-# 공유·권한 관리
+# Credential 권한 설정
 
-screen_id: CRD-04
-status: draft
-related_phase: PH-CREDENTIAL
+screen_id: CRD-04  
+status: draft  
+related_phase: PH-PERMISSION
 
-## 목적
+관리자 콘솔의 플랫폼 상세에서 Credential을 선택해 읽기(READ)와 편집(WRITE) 권한을 설정한다. 활성 일반 사용자를 이름·로그인 ID로 찾고, 현재 권한과 변경할 권한을 확인한 뒤 현재 로그인 비밀번호로 재인증한다.
 
-Credential WRITE 또는 ADMIN이 대상 Credential의 개인 권한을 관리한다.
+대상 사용자·Credential·권한 변경 결과를 기록한다. 마지막 활성 WRITE 담당자가 없어지는 변경은 먼저 다른 활성 일반 사용자에게 WRITE를 부여하도록 안내한다. 일반 사용자 화면에서는 이 패널을 사용하지 않는다.
 
-## 구성
-
-실제 업무 데이터, 권한에 따른 작업, 로딩·빈 상태·오류 상태를 제공한다. Tailwind CSS 로컬 컴포넌트를 사용하며 아이콘에는 접근 가능한 이름과 Tooltip을 제공한다.
-
-## 규칙
-
-Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요한 경우 본인 비밀번호를 확인한다. 외부 계정 비밀번호는 화면에 표시하지 않는다. 권한 회수와 세션 만료 시 입력값과 캐시를 폐기한다.
-
-## 검증
-
-정상 흐름, 잘못된 입력, 권한 우회, 동시 변경, 비밀값의 DOM·로그·브라우저 저장소 유출이 없는지 검증한다.
-
-## 추적
-
-- Phase: PH-CREDENTIAL
-- API: GET /credentials/{id}/permissions, PUT /credentials/{id}/permissions/{userId}, POST /credentials/{id}/permissions/{userId}/revoke · [API 계약](../api.md)
-- Test: Phase의 test.md에 연결
-- Result: Phase의 result.md에 기록
+[API 계약](../api.md) · GET /credentials/{id}/permissions, PUT /credentials/{id}/permissions/{userId}, POST /credentials/{id}/permissions/{userId}/revoke

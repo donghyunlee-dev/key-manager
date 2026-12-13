@@ -6,7 +6,7 @@ related_phase: PH-CREDENTIAL
 
 ## 목적
 
-활성 사용자가 활성 Platform에 Credential을 추가한다.
+활성 사용자와 관리자가 활성 Platform에 Credential을 추가한다.
 
 ## 구성
 
@@ -19,6 +19,8 @@ Backend에서 인증과 권한을 다시 검증한다. 민감 작업은 필요�
 ## 검증
 
 정상 흐름, 잘못된 입력, 권한 우회, 동시 변경, 비밀값의 DOM·로그·브라우저 저장소 유출이 없는지 검증한다.
+
+ADMIN이 등록할 때는 활성 일반 사용자 중 최초 WRITE 담당자를 선택한다. USER가 등록할 때는 본인에게 WRITE가 부여된다.
 
 ## 추적
 

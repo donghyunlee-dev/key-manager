@@ -10,7 +10,7 @@ depends_on:
   - PH-AUTH-LOGIN
 related_screens:
   - AUTH-01, PLT-01, USR-01, SYS-01, SYS-02
-deliverable: 라우팅, 세션 상태, 공통 UI
+deliverable: 역할별 첫 화면·레이아웃·경로 접근, 세션 상태, 공통 UI
 verification:
   status: not_started
   last_run_at: null

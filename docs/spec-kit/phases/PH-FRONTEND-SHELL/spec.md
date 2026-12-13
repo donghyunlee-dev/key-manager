@@ -11,7 +11,7 @@ React Shell과 Tailwind을 독립적으로 구현하고 검증한다.
 
 - 관련 화면: AUTH-01, PLT-01, USR-01, SYS-01, SYS-02
 - 선행 Phase: PH-AUTH-LOGIN
-- 산출물: 라우팅, 세션 상태, 공통 UI
+- 산출물: 역할별 첫 화면·레이아웃·경로 접근, 세션 상태, 공통 UI
 - PRD와 domain-model의 관련 규칙
 - Backend·Frontend 계약과 보안 검증
 

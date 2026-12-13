@@ -9,7 +9,7 @@ status: draft
 
 ## 범위
 
-- 관련 화면: SRC-01, PLT-03, ACT-01
+- 관련 화면: SRC-01, PLT-03
 - 선행 Phase: PH-PERMISSION
 - 산출물: 권한 필터, copy, launch, 감사
 - PRD와 domain-model의 관련 규칙

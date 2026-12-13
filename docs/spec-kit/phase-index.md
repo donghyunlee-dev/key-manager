@@ -8,9 +8,9 @@
 | PH-USER-MANAGEMENT | 사용자 관리와 초기 데이터 | planned | PH-AUTH-LOGIN | 관리자 사용자 관리·이력 |
 | PH-PLATFORM | Platform 관리 | planned | PH-USER-MANAGEMENT | Platform CRUD |
 | PH-CREDENTIAL | Credential과 Secret | planned | PH-PLATFORM | Secret adapter·정합성 |
-| PH-PERMISSION | READ/WRITE 공유 | planned | PH-CREDENTIAL | 권한·회수·경합 |
+| PH-PERMISSION | 관리자 READ/WRITE 권한 설정 | planned | PH-CREDENTIAL | 권한·회수·경합 |
 | PH-SEARCH-COPY | 검색과 복사 | planned | PH-PERMISSION | 검색·copy·감사 |
-| PH-FRONTEND-SHELL | React Shell과 Tailwind | planned | PH-AUTH-LOGIN | 라우팅·공통 UI |
+| PH-FRONTEND-SHELL | 역할별 React 화면 틀과 Tailwind | planned | PH-AUTH-LOGIN | 라우팅·공통 UI |
 | PH-INTEGRATION | 통합·보안 검증 | planned | 전체 MVP | E2E·재현 배포·DB와 Secret 참조 복구 |
 
 문서 검토가 끝난 Phase만 ready로 전환한다.

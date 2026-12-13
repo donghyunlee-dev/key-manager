@@ -4,9 +4,11 @@ phase_id: PH-INTEGRATION
 
 ## 필수 시나리오
 
-- **INT-E2E** · 초기 관리자 → 강제 변경 → 신규 사용자 → Credential 등록·공유·복사 → 권한 회수 후 접근 차단까지 확인한다.
+- **INT-E2E** · 초기 관리자 → 강제 변경 → 신규 사용자 등록 → USER의 Credential 등록 → ADMIN의 권한 부여 → 허용된 USER의 복사 → ADMIN 회수 후 접근 차단까지 확인한다.
 - **INT-DEPLOY** · 승인 SHA를 기준으로 Gradle 테스트, 프런트 잠금 파일 설치·빌드, Compose, Flyway, HTTPS 스모크 테스트를 새 환경에서 실행한다.
 - **INT-RECOVERY** · 이전 이미지 호환 여부를 판단하고, 별도 VM으로 승인한 DB 지점을 복구하여 Secret 버전 참조·복사·감사와 합의한 RPO/RTO를 확인한다.
+
+- **INT-ROLE-SPLIT** · ADMIN이 사용자 등록, 권한 부여와 감사 조회를 콘솔 안에서 마친다. USER는 플랫폼에서 등록·탐색·외부 폼 사용을 완료한다. 사용자와 관리자의 상호 금지 동작을 화면·직접 URL·직접 API에서 확인한다.
 
 ## 보안 시나리오
 
