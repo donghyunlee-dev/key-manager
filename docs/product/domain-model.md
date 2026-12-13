@@ -13,7 +13,7 @@
 
 ## Platform
 
-외부 서비스의 이름과 기본 HTTPS URL을 관리한다. Platform은 Credential의 상위 집합이며 플랫폼 관리 권한은 Credential 공유 권한과 별도다.
+외부 서비스의 이름과 기본 HTTPS URL을 관리한다. Platform은 Credential의 상위 집합이며 플랫폼 관리 권한은 Credential 공유 권한과 별도다. 삭제된 Platform은 이력 추적 대상으로만 남고 복구하지 않는다.
 
 ## PlatformPermission
 
@@ -30,7 +30,7 @@
 
 ## Credential
 
-Platform 아래의 외부 업무 계정이다. 애플리케이션 DB에는 메타데이터와 Secret Manager 참조만 저장한다.
+Platform 아래의 외부 업무 계정이다. 애플리케이션 DB에는 메타데이터와 Secret Manager 참조만 저장한다. 삭제된 Credential은 과거 이력 추적 대상으로만 남긴다.
 
 ## Permission
 
@@ -44,13 +44,16 @@ Credential의 생성자는 자동 WRITE를 받지만 별도 권한 종류가 아
 
 ## AuditEvent
 
-업무 결과를 추적하는 불변 기록이다. 비밀값 대신 action, outcome, actor, target, request_id, version, reason_code를 저장한다.
+업무 결과를 추적하는 불변 기록이다. 비밀값 대신 action, outcome, actor, target, request_id, version, reason_code를 저장한다. 이력은 ADMIN만 조회한다.
 
 ## 불변 규칙
 
 - 비활성 User는 로그인과 모든 보호 요청이 거부된다.
 - 삭제된 Platform과 Credential은 일반 목록·검색에 나타나지 않는다.
 - 플랫폼 관리 권한은 ADMIN이 부여·회수하며 비활성 사용자에게 부여할 수 없다.
+- 일반 사용자는 플랫폼 조회·등록, Credential 추가·복사 중심의 업무만 수행한다.
+- 과거 이력은 복구가 아닌 추적 목적으로만 사용한다.
+- 이력과 과거 계정 정보는 ADMIN만 조회한다.
 - 마지막 활성 WRITE 권한은 일반 사용자가 회수할 수 없다.
 - Secret version은 정확한 숫자를 참조하며 latest를 사용하지 않는다.
 - 비밀번호 변경 시도는 성공 여부와 무관하게 감사한다.
