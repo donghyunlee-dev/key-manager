@@ -60,6 +60,9 @@
 - GET /platforms/{id}
 - PATCH /platforms/{id}
 - POST /platforms/{id}/delete
+- GET /platforms/{id}/permissions
+- PUT /platforms/{id}/permissions/{userId}: ADMIN이 MANAGE 권한 부여
+- POST /platforms/{id}/permissions/{userId}/revoke
 - GET /platforms/{id}/credentials
 - POST /platforms/{id}/credentials
 - GET /credentials/search
@@ -70,7 +73,7 @@
 - POST /credentials/{id}/copy
 - POST /credentials/{id}/launch
 
-Credential edit 응답은 외부 비밀번호를 포함하지 않는다. copy는 권한 검증 → 정확한 Secret version access → 감사 commit → 필요한 값 반환 순서다.
+Platform 수정·삭제·Credential 관리 요청은 ADMIN 또는 해당 Platform MANAGE 권한을 확인한다. Credential edit 응답은 외부 비밀번호를 포함하지 않는다.
 
 ## Permission·History·Audit
 
