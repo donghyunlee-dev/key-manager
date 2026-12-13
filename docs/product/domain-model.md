@@ -13,18 +13,24 @@
 
 ## Platform
 
-외부 서비스의 이름과 기본 HTTPS URL을 관리한다. Platform은 Credential의 상위 집합이지만 Credential 권한과 동일하지 않다.
+외부 서비스의 이름과 기본 HTTPS URL을 관리한다. Platform은 Credential의 상위 집합이며 플랫폼 관리 권한은 Credential 공유 권한과 별도다.
+
+## PlatformPermission
+
+관리자가 활성 사용자에게 부여하는 플랫폼 단위 관리 권한이다.
+
+- platform_id
+- user_id
+- level: MANAGE
+- granted_by
+- granted_at
+- revoked_at
+
+플랫폼 생성자는 기본 관리 권한을 가지며, 비활성화되어도 Platform은 삭제되지 않는다. ADMIN은 다른 활성 사용자에게 MANAGE 권한을 부여하거나 회수한다.
 
 ## Credential
 
 Platform 아래의 외부 업무 계정이다. 애플리케이션 DB에는 메타데이터와 Secret Manager 참조만 저장한다.
-
-- name
-- login_url_override
-- secret_id
-- secret_version
-- deleted_at
-- version
 
 ## Permission
 
@@ -44,6 +50,7 @@ Credential의 생성자는 자동 WRITE를 받지만 별도 권한 종류가 아
 
 - 비활성 User는 로그인과 모든 보호 요청이 거부된다.
 - 삭제된 Platform과 Credential은 일반 목록·검색에 나타나지 않는다.
+- 플랫폼 관리 권한은 ADMIN이 부여·회수하며 비활성 사용자에게 부여할 수 없다.
 - 마지막 활성 WRITE 권한은 일반 사용자가 회수할 수 없다.
 - Secret version은 정확한 숫자를 참조하며 latest를 사용하지 않는다.
 - 비밀번호 변경 시도는 성공 여부와 무관하게 감사한다.
