@@ -22,11 +22,18 @@ ADMIN만 잠긴 사용자의 잠금을 해제할 수 있다. ADMIN은 사용자�
 
 ## Secret Manager
 
-Credential별 Secret 하나와 정확한 숫자 version을 사용한다. Secret 이름에는 민감정보를 넣지 않는다. ADC와 전용 runtime service account를 사용하고 JSON key 파일을 발급하지 않는다.
+개발과 운영이 동일한 GCP 프로젝트와 서비스를 사용한다. Secret Manager도 같은 프로젝트 안에서 사용하며, Secret 이름 규칙과 IAM 권한으로 접근 범위를 구분한다. Spring Boot runtime service account만 Secret 값을 읽을 수 있어야 하며 JSON key 파일을 발급하지 않는다. 개발·배포 과정에서 Secret 원문을 로그와 Git에 기록하지 않는다.
+
+## Secret 운영 원칙
+
+- DB에는 Secret 원문이 아니라 Secret ID와 version만 저장한다.
+- 개발 검증용 Secret과 실제 운영 Secret은 이름·권한을 구분한다.
+- 배포 전 Secret 존재·권한·version을 확인한다.
+- Secret Manager 장애 시 Credential 생성·수정은 실패 처리하고 기존 데이터는 노출하지 않는다.
 
 ## 감사
 
-로그인 성공·실패·잠금·잠금 해제, 비밀번호 변경·초기화, Credential 등록·수정·삭제·복사, 공유·회수, Platform 변경, 사용자 상태·역할 변경, 복구를 감사한다. 성공·실패 outcome을 기록하되 비밀번호·해시·Secret·토큰은 기록하지 않는다.
+로그인 성공·실패·잠금·잠금 해제, 비밀번호 변경·초기화, Credential 등록·수정·삭제·복사, 공유·회수, Platform 변경, 사용자 상태·역할 변경을 감사한다. 성공·실패 outcome을 기록하되 비밀번호·해시·Secret·토큰은 기록하지 않는다.
 
 ## 브라우저
 
